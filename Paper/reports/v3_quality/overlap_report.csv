@@ -1,0 +1,7 @@
+﻿left_dataset,right_dataset,normalized_overlap_count,normalized_overlap_share_of_smaller
+basic_v3,attr_v3,0,0.0
+basic_v3,real_train,0,0.0
+basic_v3,real_test,0,0.0
+attr_v3,real_train,0,0.0
+attr_v3,real_test,0,0.0
+real_train,real_test,362,0.28325508607198746

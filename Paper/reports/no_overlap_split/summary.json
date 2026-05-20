@@ -1,0 +1,33 @@
+{
+  "input_train": "data/train.jsonl",
+  "input_test": "data/test.jsonl",
+  "output_train": "data/train_no_test_overlap.jsonl",
+  "output_test": "data/test_no_train_overlap.jsonl",
+  "train_original_rows": 5364,
+  "test_original_rows": 1341,
+  "train_kept_rows": 4847,
+  "train_removed_rows": 517,
+  "test_rows": 1341,
+  "unique_normalized_overlap_count": 362,
+  "train_original_label_counts": {
+    "negative": 1081,
+    "positive": 1829,
+    "neutral": 2454
+  },
+  "train_kept_label_counts": {
+    "negative": 970,
+    "positive": 1676,
+    "neutral": 2201
+  },
+  "train_removed_label_counts": {
+    "positive": 153,
+    "neutral": 253,
+    "negative": 111
+  },
+  "test_label_counts": {
+    "positive": 460,
+    "neutral": 614,
+    "negative": 267
+  },
+  "post_filter_overlap_count": 0
+}

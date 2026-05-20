@@ -1,0 +1,7 @@
+﻿run,dataset,before_count,after_confidence_filter_count,min_confidence,teacher_label_counts,changed_label_share,mean_confidence,median_confidence
+ruroberta_teacher_basic_attr_low_relabel_conf_v3,attr_v3,6000,5949,0.5,"{""neutral"": 1773, ""positive"": 2688, ""negative"": 1488}",0.1899478904017482,0.9059179718603826,0.967635452747345
+ruroberta_teacher_basic_attr_low_relabel_conf_v3,basic_v3,6000,5931,0.5,"{""neutral"": 2382, ""positive"": 2256, ""negative"": 1293}",0.12847749114820434,0.8914915659921685,0.9502888321876526
+ruroberta_teacher_basic_attr_v3,attr_v3,6000,5949,0.5,"{""neutral"": 1773, ""positive"": 2688, ""negative"": 1488}",0.1899478904017482,0.9059179718603826,0.967635452747345
+ruroberta_teacher_basic_attr_v3,basic_v3,6000,5931,0.5,"{""neutral"": 2382, ""positive"": 2256, ""negative"": 1293}",0.12847749114820434,0.8914915659921685,0.9502888321876526
+ruroberta_teacher_v3,attr_v3,6000,5323,0.7,"{""neutral"": 1481, ""positive"": 2522, ""negative"": 1320}",0.1547999248544054,0.9409844749027146,0.9743859767913818
+ruroberta_teacher_v3,basic_v3,6000,5237,0.7,"{""neutral"": 2070, ""positive"": 2095, ""negative"": 1072}",0.08401756730952836,0.9296559325970833,0.9605002999305725

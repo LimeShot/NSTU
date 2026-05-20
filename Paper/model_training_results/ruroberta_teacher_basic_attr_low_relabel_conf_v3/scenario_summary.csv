@@ -1,0 +1,12 @@
+﻿scenario,train_size,validation_size,test_size,train_label_counts
+real,4559,805,1341,"{""neutral"": 2086, ""positive"": 1554, ""negative"": 919}"
+basic_synth,5931,805,1341,"{""neutral"": 2382, ""positive"": 2256, ""negative"": 1293}"
+attr_synth,5949,805,1341,"{""neutral"": 1773, ""positive"": 2688, ""negative"": 1488}"
+real_basic,10490,805,1341,"{""neutral"": 4468, ""positive"": 3810, ""negative"": 2212}"
+real_attr,10508,805,1341,"{""neutral"": 3859, ""positive"": 4242, ""negative"": 2407}"
+real_basic_attr,16439,805,1341,"{""neutral"": 6241, ""positive"": 6498, ""negative"": 3700}"
+real_basic_balanced,6258,805,1341,"{""neutral"": 2086, ""positive"": 2086, ""negative"": 2086}"
+real_attr_balanced,6258,805,1341,"{""neutral"": 2086, ""positive"": 2086, ""negative"": 2086}"
+real_basic_topup,6784,805,1341,"{""neutral"": 2286, ""positive"": 2286, ""negative"": 2212}"
+real_attr_topup,6858,805,1341,"{""neutral"": 2286, ""positive"": 2286, ""negative"": 2286}"
+real_basic_attr_topup,6858,805,1341,"{""neutral"": 2286, ""positive"": 2286, ""negative"": 2286}"
