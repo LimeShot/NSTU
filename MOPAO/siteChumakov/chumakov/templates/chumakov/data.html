@@ -1,39 +1,93 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <title>Данные климата</title>
+    <title>Данные климата</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'chumakov/styles.css' %}">
 </head>
 <body>
-  <h1>Данные климата</h1>
+    {% include 'chumakov/includes/header.html' %}
+    <main>
+        <h1>Данные по метеостанциям</h1>
+        <section>
+            <h2>Фильтры</h2>
+            <form class="data-filter data-filter-compact" method="get">
+                <label>
+                    <span>Город / станция</span>
+                    <select name="station">
+                        {% for station in station_options %}
+                            <option value="{{ station.value }}"{% if station.value == selected_station %} selected{% endif %}>
+                                {{ station.label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    <span>Данные</span>
+                    <select name="data">
+                        {% for data_type in data_type_options %}
+                            <option value="{{ data_type.value }}"{% if data_type.value == selected_data_type %} selected{% endif %}>
+                                {{ data_type.label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <button type="submit">Показать</button>
+            </form>
+        </section>
 
-  {% if error %}
-    <p>{{ error }}</p>
-  {% endif %}
+        {% if selected_station_metadata %}
+            <section>
+                <h2>Метеостанция</h2>
+                <dl class="metadata-grid station-metadata-grid">
+                    {% for item in selected_station_metadata %}
+                        <div>
+                            <dt>{{ item.label }}</dt>
+                            <dd>{{ item.value }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </section>
+        {% endif %}
 
-  {% if d %}
-    <p>Количество записей: {{ d|length }}</p>
-    <table border="1" cellspacing="0" cellpadding="4">
-      <thead>
-        <tr>
-          {% for key, value in d.0.items %}
-            <th>{{ key }}</th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for row in d|slice:":50" %}
-          <tr>
-            {% for key, value in row.items %}
-              <td>{{ value }}</td>
-            {% endfor %}
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <p>Показаны первые 50 строк.</p>
-  {% else %}
-    <p>Данные отсутствуют.</p>
-  {% endif %}
+        <section>
+            <h2>{{ table_title|default:"Данные" }}</h2>
+            {% if error %}
+                <p class="note">{{ error }}</p>
+            {% else %}
+                <p class="muted">
+                    {{ table_note }}
+                    Строк: {{ row_count }}.
+                    Источник: {{ source_file|default:"нет файла" }}.
+                </p>
+                <div class="data-table-wrap">
+                    <table class="data-table data-table-all">
+                        <thead>
+                            <tr>
+                                {% for column in columns %}
+                                    <th title="{{ column.name }}">{{ column.label }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in rows %}
+                                <tr>
+                                    {% for value in row %}
+                                        <td>{{ value }}</td>
+                                    {% endfor %}
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="{{ columns|length }}">Данных для отображения нет.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </section>
+    </main>
 </body>
 </html>
