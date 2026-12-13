@@ -1,0 +1,17 @@
+field,value,count,share
+label,"positive",1500,0.333333
+label,"neutral",1500,0.333333
+label,"negative",1500,0.333333
+aspect_sentiment,"positive",1500,0.333333
+aspect_sentiment,"neutral",1500,0.333333
+aspect_sentiment,"negative",1500,0.333333
+overall_sentiment,"negative",1565,0.347778
+overall_sentiment,"neutral",1514,0.336444
+overall_sentiment,"positive",1421,0.315778
+context_dependency,"фрагмент треда или обсуждения",2276,0.505778
+context_dependency,"самодостаточное сообщение",2224,0.494222
+aspect_ner,"ORG",2314,0.514222
+aspect_ner,"PER",2186,0.485778
+source,"lenta",1743,0.387333
+source,"twitter",1417,0.314889
+source,"lj",1340,0.297778

@@ -1,0 +1,7 @@
+label,ner,count
+negative,PER,766
+negative,ORG,734
+neutral,ORG,771
+neutral,PER,729
+positive,PER,766
+positive,ORG,734

@@ -77,3 +77,23 @@ output/
 results/
 temp/
 tmp/
+
+# Local model checkpoints and generated build files
+*.safetensors
+*.pth
+_teacher_cache/
+_trainer_tmp/
+_relabel_tmp/
+obj/
+*.aux
+*.blg
+*.bbl
+*.fdb_latexmk
+*.fls
+*.xdv
+.~lock.*#
+.thumbnail
+/arims/.codex
+
+# Keep the dissertation's small result tables with the manuscript
+!/Диссертация/03_Статья/results/

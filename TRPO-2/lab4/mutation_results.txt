@@ -1,0 +1,16 @@
+=== Исходный код (без дефектов) ===
+[        27 tests successful      ]
+[         0 tests failed          ]
+
+=== Дефект 1: '<' -> '<=' при слиянии (нарушение устойчивости) ===
+[        26 tests successful      ]
+[         1 tests failed          ]
+
+=== Дефект 2: 'width *= 2' -> 'width *= 3' (пропуск слияний) ===
+[        10 tests successful      ]
+[        17 tests failed          ]
+
+=== Дефект 3: 'i < mid' -> 'i < mid - 1' (потеря хвоста блока) ===
+[         7 tests successful      ]
+[        20 tests failed          ]
+

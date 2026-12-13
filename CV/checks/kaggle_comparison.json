@@ -1,0 +1,273 @@
+{
+  "OpenCV": "4.13.0",
+  "NumPy": "2.1.3",
+  "reference_metadata": {
+    "lab1": {
+      "ref": "yousefalbasel/opencv-image-processing-techniques",
+      "version": 2,
+      "source_sha256": "d688073fb9ee6bbad36ef5820d72fdd4001d578dc162897e31b0526372445081",
+      "retrieved_on": "2026-10-10"
+    },
+    "lab2": {
+      "ref": "ahedjneed/15-image-filters-with-deployment-opencv-streamlit",
+      "version": 1,
+      "source_sha256": "8d2a34005a95d1a248d8f6f48e6eeff01ea083cfe9e22d22c9c3214f7bfc87f7",
+      "retrieved_on": "2026-10-10"
+    }
+  },
+  "filter_comparisons": {
+    "sepia": [
+      {
+        "image": "sunflower",
+        "identical": false,
+        "different_channel_values": 11,
+        "total_channel_values": 495000,
+        "max_abs_difference": 1
+      },
+      {
+        "image": "daisies",
+        "identical": false,
+        "different_channel_values": 8,
+        "total_channel_values": 600000,
+        "max_abs_difference": 1
+      },
+      {
+        "image": "closeup",
+        "identical": false,
+        "different_channel_values": 38,
+        "total_channel_values": 252480,
+        "max_abs_difference": 1
+      }
+    ],
+    "vignette": [
+      {
+        "image": "sunflower",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 495000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "daisies",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 600000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "closeup",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 252480,
+        "max_abs_difference": 0
+      }
+    ],
+    "blur": [
+      {
+        "image": "sunflower",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 495000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "daisies",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 600000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "closeup",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 252480,
+        "max_abs_difference": 0
+      }
+    ],
+    "canny": [
+      {
+        "image": "sunflower",
+        "identical": false,
+        "different_channel_values": 6558,
+        "total_channel_values": 165000,
+        "max_abs_difference": 255
+      },
+      {
+        "image": "daisies",
+        "identical": false,
+        "different_channel_values": 4577,
+        "total_channel_values": 200000,
+        "max_abs_difference": 255
+      },
+      {
+        "image": "closeup",
+        "identical": false,
+        "different_channel_values": 2480,
+        "total_channel_values": 84160,
+        "max_abs_difference": 255
+      }
+    ],
+    "emboss": [
+      {
+        "image": "sunflower",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 495000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "daisies",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 600000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "closeup",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 252480,
+        "max_abs_difference": 0
+      }
+    ],
+    "brightness": [
+      {
+        "image": "sunflower",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 495000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "daisies",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 600000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "closeup",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 252480,
+        "max_abs_difference": 0
+      }
+    ],
+    "pencil": [
+      {
+        "image": "sunflower",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 165000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "daisies",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 200000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "closeup",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 84160,
+        "max_abs_difference": 0
+      }
+    ],
+    "stylization": [
+      {
+        "image": "sunflower",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 495000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "daisies",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 600000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "closeup",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 252480,
+        "max_abs_difference": 0
+      }
+    ],
+    "sharpen_function": [
+      {
+        "image": "sunflower",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 495000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "daisies",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 600000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "closeup",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 252480,
+        "max_abs_difference": 0
+      }
+    ],
+    "sharpen_example_pipeline": [
+      {
+        "image": "sunflower",
+        "identical": false,
+        "different_channel_values": 468679,
+        "total_channel_values": 495000,
+        "max_abs_difference": 235
+      },
+      {
+        "image": "daisies",
+        "identical": false,
+        "different_channel_values": 506024,
+        "total_channel_values": 600000,
+        "max_abs_difference": 255
+      },
+      {
+        "image": "closeup",
+        "identical": false,
+        "different_channel_values": 233664,
+        "total_channel_values": 252480,
+        "max_abs_difference": 228
+      }
+    ],
+    "invert": [
+      {
+        "image": "sunflower",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 495000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "daisies",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 600000,
+        "max_abs_difference": 0
+      },
+      {
+        "image": "closeup",
+        "identical": true,
+        "different_channel_values": 0,
+        "total_channel_values": 252480,
+        "max_abs_difference": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+digraph ReviewExportScenario {
+  graph [
+    rankdir=TB,
+    bgcolor="transparent",
+    pad=0.08,
+    nodesep=0.34,
+    ranksep=0.25,
+    splines=ortho
+  ];
+
+  node [
+    shape=box,
+    fontname="Liberation Serif",
+    fontsize=11,
+    color="#202020",
+    penwidth=1.0,
+    margin="0.12,0.08",
+    width=2.30,
+    height=0.42
+  ];
+
+  edge [
+    fontname="Liberation Serif",
+    fontsize=10,
+    color="#202020",
+    penwidth=0.9,
+    arrowsize=0.7
+  ];
+
+  start [label="Открыть черновик синтетического набора", shape=box, style="rounded"];
+  inspect [label="Проверить текст, объект\nоценки и метку"];
+  acceptable [label="Пример пригоден?", shape=diamond, width=2.15, height=0.85, margin=0.04];
+  accept [label="Отметить пример\nкак принятый"];
+  repairable [label="Ошибку можно\nисправить?", shape=diamond, width=2.05, height=0.82, margin=0.04];
+  edit [label="Исправить метку,\nобъект или текст"];
+  reject [label="Отклонить пример"];
+  more [label="Остались непроверенные\nпримеры?", shape=diamond, width=2.30, height=0.88, margin=0.04];
+  stats [label="Система показывает статистику\nитогового датасета"];
+  enough [label="Качество достаточно?", shape=diamond, width=2.15, height=0.85, margin=0.04];
+  return [label="Вернуться к разметке,\nнастройке или генерации", shape=box, style="rounded"];
+  export [label="Выбрать состав и формат,\nскачать датасет с метаданными"];
+  finish [label="Конец (успех)", shape=box, style="rounded", fontname="Liberation Serif Italic"];
+
+  start -> inspect -> acceptable;
+  acceptable -> accept [label=" Да"];
+  acceptable -> repairable [label=" Нет"];
+  repairable -> edit [label=" Да"];
+  repairable -> reject [label=" Нет"];
+  edit -> accept;
+  accept -> more;
+  reject -> more;
+  more -> inspect [label=" Да"];
+  more -> stats [label=" Нет"];
+  stats -> enough;
+  enough -> export [label=" Да"];
+  enough -> return [label=" Нет"];
+  export -> finish;
+}

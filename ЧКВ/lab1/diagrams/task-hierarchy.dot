@@ -1,0 +1,74 @@
+digraph TaskHierarchy {
+  graph [
+    rankdir=TB,
+    bgcolor="transparent",
+    pad=0.08,
+    nodesep=0.28,
+    ranksep=0.42,
+    splines=ortho
+  ];
+
+  node [
+    shape=box,
+    fontname="Liberation Serif",
+    fontsize=12,
+    color="#202020",
+    penwidth=1.0,
+    margin="0.10,0.07",
+    width=1.75,
+    height=0.55
+  ];
+
+  edge [
+    color="#202020",
+    penwidth=0.9,
+    arrowhead=none
+  ];
+
+  goal [
+    label="Подготовить качественный датасет\nдля анализа тональности",
+    width=2.85,
+    height=0.72
+  ];
+
+  prepare [label="Подготовить проект\nи реальные данные"];
+  generate [label="Получить синтетические\nданные"];
+  quality [label="Проверить качество\nнабора"];
+  export [label="Экспортировать\nрезультат"];
+
+  prepare_tasks [
+    label="1. Создать или открыть проект\l2. Загрузить датасет\l3. Просмотреть статистику\l4. Выполнить ручную разметку\l5. Исправить разметку\l",
+    width=2.30
+  ];
+
+  generation_tasks [
+    label="6. Настроить параметры промпта\l7. Сгенерировать примеры\l",
+    width=2.30
+  ];
+
+  quality_tasks [
+    label="8. Проверить синтетические данные\l9. Оценить итоговый датасет\l",
+    width=2.30
+  ];
+
+  export_tasks [
+    label="10. Выбрать состав и скачать набор\l",
+    width=2.30
+  ];
+
+  goal -> {prepare generate quality export};
+  prepare -> prepare_tasks;
+  generate -> generation_tasks;
+  quality -> quality_tasks;
+  export -> export_tasks;
+
+  {rank=same; prepare; generate; quality; export}
+  {rank=same; prepare_tasks; generation_tasks; quality_tasks; export_tasks}
+
+  prepare -> generate [style=invis, weight=10];
+  generate -> quality [style=invis, weight=10];
+  quality -> export [style=invis, weight=10];
+  prepare_tasks -> generation_tasks [style=invis, weight=10];
+  generation_tasks -> quality_tasks [style=invis, weight=10];
+  quality_tasks -> export_tasks [style=invis, weight=10];
+}

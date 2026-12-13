@@ -1,0 +1,64 @@
+<svg width="854" height="504" style="stroke:rgb(0,0,0);stroke-width:1" >
+
+  <!-- Horizontal lines -->
+  <line x1="10" y1="0" x2="304" y2="294" style="stroke-width:2" />
+  <line x1="10" y1="160" x2="304" y2="454" style="stroke-width:2" />
+
+  <!-- Vertical lines -->
+  <line x1="10" y1="0" x2="10" y2="160" style="stroke-width:2" />
+  <line x1="52" y1="42" x2="52" y2="203" />
+  <line x1="95" y1="85" x2="95" y2="245" />
+  <line x1="137" y1="127" x2="137" y2="288" />
+  <line x1="180" y1="170" x2="180" y2="330" />
+  <line x1="222" y1="212" x2="222" y2="373" />
+  <line x1="265" y1="255" x2="265" y2="415" />
+  <line x1="304" y1="294" x2="304" y2="454" style="stroke-width:2" />
+
+  <!-- Colored Rectangle -->
+  <polygon points="10.0,0.0 304.11764705882354,294.11764705882354 304.11764705882354,454.9379097091819 10.0,160.82026265035833" style="fill:#ECB172A0;stroke-width:0"/>
+
+  <!-- Horizontal lines -->
+  <line x1="10" y1="0" x2="510" y2="0" style="stroke-width:2" />
+  <line x1="52" y1="42" x2="552" y2="42" />
+  <line x1="95" y1="85" x2="595" y2="85" />
+  <line x1="137" y1="127" x2="637" y2="127" />
+  <line x1="180" y1="170" x2="680" y2="170" />
+  <line x1="222" y1="212" x2="722" y2="212" />
+  <line x1="265" y1="255" x2="765" y2="255" />
+  <line x1="304" y1="294" x2="804" y2="294" style="stroke-width:2" />
+
+  <!-- Vertical lines -->
+  <line x1="10" y1="0" x2="304" y2="294" style="stroke-width:2" />
+  <line x1="82" y1="0" x2="376" y2="294" />
+  <line x1="154" y1="0" x2="448" y2="294" />
+  <line x1="226" y1="0" x2="520" y2="294" />
+  <line x1="299" y1="0" x2="593" y2="294" />
+  <line x1="371" y1="0" x2="665" y2="294" />
+  <line x1="443" y1="0" x2="737" y2="294" />
+  <line x1="510" y1="0" x2="804" y2="294" style="stroke-width:2" />
+
+  <!-- Colored Rectangle -->
+  <polygon points="10.0,0.0 510.0,0.0 804.1176470588235,294.11764705882354 304.11764705882354,294.11764705882354" style="fill:#ECB172A0;stroke-width:0"/>
+
+  <!-- Horizontal lines -->
+  <line x1="304" y1="294" x2="804" y2="294" style="stroke-width:2" />
+  <line x1="304" y1="454" x2="804" y2="454" style="stroke-width:2" />
+
+  <!-- Vertical lines -->
+  <line x1="304" y1="294" x2="304" y2="454" style="stroke-width:2" />
+  <line x1="376" y1="294" x2="376" y2="454" />
+  <line x1="448" y1="294" x2="448" y2="454" />
+  <line x1="520" y1="294" x2="520" y2="454" />
+  <line x1="593" y1="294" x2="593" y2="454" />
+  <line x1="665" y1="294" x2="665" y2="454" />
+  <line x1="737" y1="294" x2="737" y2="454" />
+  <line x1="804" y1="294" x2="804" y2="454" style="stroke-width:2" />
+
+  <!-- Colored Rectangle -->
+  <polygon points="304.11764705882354,294.11764705882354 804.1176470588235,294.11764705882354 804.1176470588235,454.9379097091819 304.11764705882354,454.9379097091819" style="fill:#ECB172A0;stroke-width:0"/>
+
+  <!-- Text -->
+  <text x="554.1176470588235" y="474.9379097091819" font-size="1.0rem" font-weight="100" text-anchor="middle" >2000</text>
+  <text x="824.1176470588235" y="374.5277783840027" font-size="1.0rem" font-weight="100" text-anchor="middle" transform="rotate(-90,824.1176470588235,374.5277783840027)">200</text>
+  <text x="147.05882352941177" y="327.8790861797701" font-size="1.0rem" font-weight="100" text-anchor="middle" transform="rotate(45,147.05882352941177,327.8790861797701)">2000</text>
+</svg>

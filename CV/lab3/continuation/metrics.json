@@ -1,0 +1,324 @@
+{
+  "dataset": "Aquarium Combined v2 raw-1024",
+  "class_ids": {
+    "fish": 1,
+    "jellyfish": 2,
+    "penguin": 3,
+    "puffin": 4,
+    "shark": 5,
+    "starfish": 6,
+    "stingray": 7
+  },
+  "splits": {
+    "train": {
+      "images": 448,
+      "boxes": 3324,
+      "skipped_boxes": 0,
+      "per_class": {
+        "fish": 1961,
+        "jellyfish": 385,
+        "penguin": 330,
+        "puffin": 175,
+        "shark": 259,
+        "starfish": 78,
+        "stingray": 136
+      }
+    },
+    "valid": {
+      "images": 127,
+      "boxes": 909,
+      "skipped_boxes": 0,
+      "per_class": {
+        "fish": 459,
+        "jellyfish": 155,
+        "penguin": 104,
+        "puffin": 74,
+        "shark": 57,
+        "starfish": 27,
+        "stingray": 33
+      }
+    },
+    "test": {
+      "images": 63,
+      "boxes": 582,
+      "skipped_boxes": 2,
+      "per_class": {
+        "fish": 249,
+        "jellyfish": 154,
+        "penguin": 82,
+        "puffin": 35,
+        "shark": 36,
+        "starfish": 11,
+        "stingray": 15
+      }
+    }
+  },
+  "opencv_image": "IMG_2463_jpeg_jpg.rf.da774058e67ba22ec38a84ac948b4014.jpg",
+  "seed": 42,
+  "device": "cuda",
+  "epochs": 12,
+  "batch_size": 4,
+  "lr": 0.0015,
+  "momentum": 0.9,
+  "steps": 1344,
+  "score_threshold": 0.5,
+  "iou_threshold": 0.5,
+  "min_score": 0.01,
+  "best_epoch": 22,
+  "best_valid_map50": 0.32847261145342926,
+  "test": {
+    "map50": 0.37422691406386843,
+    "precision": 0.6352941176470588,
+    "recall": 0.27835051546391754,
+    "f1": 0.3870967741935484,
+    "tp": 162,
+    "fp": 93,
+    "fn": 420,
+    "per_class": {
+      "fish": {
+        "ap50": 0.20398215714724008,
+        "targets": 249,
+        "tp": 48,
+        "fp": 61,
+        "fn": 201
+      },
+      "jellyfish": {
+        "ap50": 0.5685390229364098,
+        "targets": 154,
+        "tp": 76,
+        "fp": 18,
+        "fn": 78
+      },
+      "penguin": {
+        "ap50": 0.1507889325238678,
+        "targets": 82,
+        "tp": 11,
+        "fp": 6,
+        "fn": 71
+      },
+      "puffin": {
+        "ap50": 0.16244256004547822,
+        "targets": 35,
+        "tp": 3,
+        "fp": 1,
+        "fn": 32
+      },
+      "shark": {
+        "ap50": 0.3935652897868972,
+        "targets": 36,
+        "tp": 12,
+        "fp": 7,
+        "fn": 24
+      },
+      "starfish": {
+        "ap50": 0.45149679673849746,
+        "targets": 11,
+        "tp": 3,
+        "fp": 0,
+        "fn": 8
+      },
+      "stingray": {
+        "ap50": 0.6887736392686886,
+        "targets": 15,
+        "tp": 9,
+        "fp": 0,
+        "fn": 6
+      }
+    }
+  },
+  "loss_history": [
+    {
+      "epoch": 11,
+      "loss_classifier": 0.1443839419766196,
+      "loss_box_reg": 0.15287365205585957,
+      "loss_objectness": 0.07049039096039321,
+      "loss_rpn_box_reg": 0.0318423709748978,
+      "total": 0.3995903602668217,
+      "valid_map50": 0.3226866377414157,
+      "lr": 0.0015
+    },
+    {
+      "epoch": 12,
+      "loss_classifier": 0.13974571374378034,
+      "loss_box_reg": 0.1518471643794328,
+      "loss_objectness": 0.07013646589725145,
+      "loss_rpn_box_reg": 0.03164575800890036,
+      "total": 0.3933751033619046,
+      "valid_map50": 0.32391754014767465,
+      "lr": 0.0015
+    },
+    {
+      "epoch": 13,
+      "loss_classifier": 0.1400635438039899,
+      "loss_box_reg": 0.15149059499214804,
+      "loss_objectness": 0.0697764797867941,
+      "loss_rpn_box_reg": 0.031532013735808766,
+      "total": 0.3928626339350428,
+      "valid_map50": 0.317728923062056,
+      "lr": 0.0015
+    },
+    {
+      "epoch": 14,
+      "loss_classifier": 0.13422315384793496,
+      "loss_box_reg": 0.14906761722107018,
+      "loss_objectness": 0.06814159413001367,
+      "loss_rpn_box_reg": 0.031117996912403863,
+      "total": 0.3825503626306142,
+      "valid_map50": 0.32377238182482976,
+      "lr": 0.0015
+    },
+    {
+      "epoch": 15,
+      "loss_classifier": 0.13032795791514218,
+      "loss_box_reg": 0.14689977367275528,
+      "loss_objectness": 0.06764719648552793,
+      "loss_rpn_box_reg": 0.03103770607932737,
+      "total": 0.3759126331923263,
+      "valid_map50": 0.32598209546545714,
+      "lr": 0.0015
+    },
+    {
+      "epoch": 16,
+      "loss_classifier": 0.1288575755232679,
+      "loss_box_reg": 0.14719737460836768,
+      "loss_objectness": 0.06804602631434266,
+      "loss_rpn_box_reg": 0.030515370834369344,
+      "total": 0.3746163460559079,
+      "valid_map50": 0.32557343246728354,
+      "lr": 0.0015
+    },
+    {
+      "epoch": 17,
+      "loss_classifier": 0.12636076266478216,
+      "loss_box_reg": 0.14355638909286686,
+      "loss_objectness": 0.06768354158183294,
+      "loss_rpn_box_reg": 0.030317398120262493,
+      "total": 0.36791809195918695,
+      "valid_map50": 0.325005560072546,
+      "lr": 0.00045
+    },
+    {
+      "epoch": 18,
+      "loss_classifier": 0.12246117877241756,
+      "loss_box_reg": 0.139804489810818,
+      "loss_objectness": 0.06796875519544951,
+      "loss_rpn_box_reg": 0.029939783504232764,
+      "total": 0.36017421007688555,
+      "valid_map50": 0.326197128608808,
+      "lr": 0.00045
+    },
+    {
+      "epoch": 19,
+      "loss_classifier": 0.12336186143303556,
+      "loss_box_reg": 0.13865291470262622,
+      "loss_objectness": 0.06787764630280435,
+      "loss_rpn_box_reg": 0.030200062389277655,
+      "total": 0.3600924845917949,
+      "valid_map50": 0.3273440652593415,
+      "lr": 0.000135
+    },
+    {
+      "epoch": 20,
+      "loss_classifier": 0.12140903086401522,
+      "loss_box_reg": 0.13846741259164577,
+      "loss_objectness": 0.06718966627626546,
+      "loss_rpn_box_reg": 0.02996523621342411,
+      "total": 0.3570313447687243,
+      "valid_map50": 0.32516865603129086,
+      "lr": 0.000135
+    },
+    {
+      "epoch": 21,
+      "loss_classifier": 0.12177062403809812,
+      "loss_box_reg": 0.1403142080442714,
+      "loss_objectness": 0.06716675981546619,
+      "loss_rpn_box_reg": 0.029994912338484676,
+      "total": 0.35924650402739644,
+      "valid_map50": 0.326224351242595,
+      "lr": 0.000135
+    },
+    {
+      "epoch": 22,
+      "loss_classifier": 0.12072231028495091,
+      "loss_box_reg": 0.13794080919719168,
+      "loss_objectness": 0.06724225531797856,
+      "loss_rpn_box_reg": 0.029818628419889137,
+      "total": 0.355724001037223,
+      "valid_map50": 0.32847261145342926,
+      "lr": 0.000135
+    }
+  ],
+  "total_parameters": 18985379,
+  "trainable_parameters": 14546035,
+  "versions": {
+    "python": "3.12.13",
+    "torch": "2.7.1+cu128",
+    "torchvision": "0.22.1+cu128",
+    "opencv": "4.13.0",
+    "numpy": "2.1.3"
+  },
+  "baseline": {
+    "epoch": 10,
+    "valid_map50": 0.3241874463067937,
+    "test": {
+      "map50": 0.35538173160877323,
+      "precision": 0.6489795918367347,
+      "recall": 0.27319587628865977,
+      "f1": 0.3845223700120919,
+      "tp": 159,
+      "fp": 86,
+      "fn": 423,
+      "per_class": {
+        "fish": {
+          "ap50": 0.19728861738386158,
+          "targets": 249,
+          "tp": 47,
+          "fp": 52,
+          "fn": 202
+        },
+        "jellyfish": {
+          "ap50": 0.5595595022297569,
+          "targets": 154,
+          "tp": 79,
+          "fp": 21,
+          "fn": 75
+        },
+        "penguin": {
+          "ap50": 0.1313087405458765,
+          "targets": 82,
+          "tp": 9,
+          "fp": 7,
+          "fn": 73
+        },
+        "puffin": {
+          "ap50": 0.15220475753443943,
+          "targets": 35,
+          "tp": 3,
+          "fp": 1,
+          "fn": 32
+        },
+        "shark": {
+          "ap50": 0.39714853592994176,
+          "targets": 36,
+          "tp": 11,
+          "fp": 5,
+          "fn": 25
+        },
+        "starfish": {
+          "ap50": 0.3910593314970595,
+          "targets": 11,
+          "tp": 3,
+          "fp": 0,
+          "fn": 8
+        },
+        "stingray": {
+          "ap50": 0.659102636140477,
+          "targets": 15,
+          "tp": 7,
+          "fp": 0,
+          "fn": 8
+        }
+      }
+    }
+  }
+}

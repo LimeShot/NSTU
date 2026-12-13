@@ -1,0 +1,103 @@
+[{
+  "_id": {
+    "$oid": "6a08a7d1d718e074193682d1"
+  },
+  "name": "Ivan Petrov",
+  "department": "Development",
+  "age": 27,
+  "experience": 5,
+  "firstSalary": 85000,
+  "secondSalary": 92000,
+  "bonus": 12000,
+  "projects": 7,
+  "skills": [
+    "JavaScript",
+    "Node.js",
+    "MongoDB",
+    "Docker"
+  ],
+  "jobTitle": "Backend Developer"
+},
+{
+  "_id": {
+    "$oid": "6a08a7d1d718e074193682d2"
+  },
+  "name": "Anna Smirnova",
+  "department": "Analytics",
+  "age": 31,
+  "experience": 7,
+  "firstSalary": 90000,
+  "secondSalary": 98000,
+  "bonus": 16500,
+  "projects": 9,
+  "skills": [
+    "Python",
+    "SQL",
+    "Power BI",
+    "Pandas"
+  ],
+  "jobTitle": "Data Analyst"
+},
+{
+  "_id": {
+    "$oid": "6a08a7d1d718e074193682d3"
+  },
+  "name": "Oleg Sokolov",
+  "department": "Development",
+  "age": 25,
+  "experience": 3,
+  "firstSalary": 78000,
+  "secondSalary": 86000,
+  "bonus": 10000,
+  "projects": 6,
+  "skills": [
+    "HTML",
+    "CSS",
+    "React",
+    "TypeScript"
+  ],
+  "jobTitle": "Frontend Developer"
+},
+{
+  "_id": {
+    "$oid": "6a08a7d1d718e074193682d4"
+  },
+  "name": "Maria Kuznetsova",
+  "department": "DevOps",
+  "age": 35,
+  "experience": 10,
+  "firstSalary": 110000,
+  "secondSalary": 125000,
+  "bonus": 20000,
+  "projects": 8,
+  "skills": [
+    "Linux",
+    "Docker",
+    "Kubernetes",
+    "CI/CD"
+  ],
+  "jobTitle": "DevOps Engineer"
+},
+{
+  "_id": {
+    "$oid": "6a08a7d1d718e074193682d5"
+  },
+  "name": "Dmitry Volkov",
+  "department": "Testing",
+  "age": 29,
+  "experience": 5,
+  "firstSalary": 70000,
+  "secondSalary": 76000,
+  "bonus": 9000,
+  "projects": 7,
+  "skills": [
+    "Postman",
+    "Selenium",
+    "SQL",
+    "Python"
+  ],
+  "jobTitle": "QA Engineer",
+  "lastModified": {
+    "$date": "2026-05-16T17:45:04.808Z"
+  }
+}]

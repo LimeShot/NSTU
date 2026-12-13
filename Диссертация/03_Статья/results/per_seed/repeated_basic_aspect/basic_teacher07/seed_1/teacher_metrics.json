@@ -1,0 +1,14 @@
+{
+  "teacher_val_loss": 0.7112005949020386,
+  "teacher_val_accuracy": 0.8145604395604396,
+  "teacher_val_macro_precision": 0.8116920219242293,
+  "teacher_val_macro_recall": 0.800500438171671,
+  "teacher_val_macro_f1": 0.8053395734492993,
+  "teacher_val_weighted_precision": 0.8140225438272475,
+  "teacher_val_weighted_recall": 0.8145604395604396,
+  "teacher_val_weighted_f1": 0.8137822112368437,
+  "teacher_val_runtime": 4.1013,
+  "teacher_val_samples_per_second": 177.507,
+  "teacher_val_steps_per_second": 22.188,
+  "epoch": 4.0
+}

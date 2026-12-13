@@ -1,0 +1,39 @@
+{
+  "path": "data/synthetic_aspect_attr_v3_batch_5.json",
+  "rows": 4500,
+  "counts": {
+    "label": {
+      "positive": 1500,
+      "neutral": 1500,
+      "negative": 1500
+    },
+    "aspect_sentiment": {
+      "positive": 1500,
+      "neutral": 1500,
+      "negative": 1500
+    },
+    "overall_sentiment": {
+      "negative": 1565,
+      "neutral": 1514,
+      "positive": 1421
+    },
+    "context_dependency": {
+      "фрагмент треда или обсуждения": 2276,
+      "самодостаточное сообщение": 2224
+    },
+    "aspect_ner": {
+      "PER": 2186,
+      "ORG": 2314
+    },
+    "source": {
+      "lj": 1340,
+      "lenta": 1743,
+      "twitter": 1417
+    }
+  },
+  "missing": {},
+  "label_aspect_mismatch": 0,
+  "bad_overall_sentiment": 0,
+  "bad_context_dependency": 0,
+  "aspect_not_in_text": 0
+}

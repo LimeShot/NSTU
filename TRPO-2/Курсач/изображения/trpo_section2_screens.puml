@@ -1,0 +1,61 @@
+@startuml
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  ArrowColor #334155
+}
+
+state "Авторизация" as Auth
+state "Выбор роли" as RoleSelect
+state "Главная преподавателя" as TeacherHome
+state "Карточка занятия" as LessonCard
+state "Журнал занятия" as Journal
+state "Код подтверждения" as CodeScreen
+state "Исправление отметки" as Correction
+state "Главная студента" as StudentHome
+state "Моя посещаемость" as MyAttendance
+state "Подтверждение присутствия" as Confirm
+state "Главная деканата" as DeanHome
+state "Отчеты" as Reports
+state "Экспорт отчета" as Export
+state "Администрирование" as AdminHome
+state "Пользователи и роли" as UsersRoles
+state "Справочники" as Directories
+state "Журнал изменений" as Audit
+
+[*] --> Auth
+Auth --> RoleSelect : несколько ролей
+Auth --> TeacherHome : преподаватель
+Auth --> StudentHome : студент
+Auth --> DeanHome : деканат
+Auth --> AdminHome : администратор
+
+RoleSelect --> TeacherHome
+RoleSelect --> StudentHome
+RoleSelect --> DeanHome
+RoleSelect --> AdminHome
+
+TeacherHome --> LessonCard : открыть занятие
+LessonCard --> Journal : открыть журнал
+LessonCard --> CodeScreen : создать код
+Journal --> Correction : изменить отметку
+Correction --> Journal : сохранить причину
+CodeScreen --> Journal : проверить отметки
+
+StudentHome --> MyAttendance : открыть журнал
+StudentHome --> Confirm : ввести код
+Confirm --> MyAttendance : отметка создана
+
+DeanHome --> Reports : выбрать отчет
+Reports --> Export : скачать файл
+DeanHome --> Audit : контроль исправлений
+
+AdminHome --> UsersRoles
+AdminHome --> Directories
+AdminHome --> Audit
+
+MyAttendance --> [*]
+Export --> [*]
+UsersRoles --> [*]
+@enduml

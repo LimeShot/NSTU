@@ -1,0 +1,121 @@
+{
+  "verification_environment": {
+    "Python": "3.12.13",
+    "OpenCV": "4.13.0",
+    "NumPy": "2.1.3",
+    "Matplotlib": "3.10.8"
+  },
+  "saved_notebook_environment": {
+    "Python": "3.12.14",
+    "OpenCV": "5.0.0",
+    "NumPy": "2.3.5",
+    "Matplotlib": "3.10.8"
+  },
+  "identical_source_images": true,
+  "notebooks": [
+    {
+      "notebook": "lab1/opencv_lab.ipynb",
+      "sha256": "8bf38c4d0fc4a41656d63d58c87843bcbdadc7fe5eeafc98c04682d1792ba7c4",
+      "executed_code_cells": [
+        2,
+        4,
+        5,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22
+      ],
+      "saved_tables_match": true,
+      "assertions_passed": true,
+      "stdout": "Python: 3.12.13\nOpenCV: 4.13.0\nNumPy: 2.1.3\nMatplotlib: 3.10.8\nsunflower: shape=(330, 500, 3), dtype=uint8\ndaisies: shape=(400, 500, 3), dtype=uint8\ncloseup: shape=(263, 320, 3), dtype=uint8\nОбласть обрезки: x=[125, 400), y=[66, 313)\nПикселей до уменьшения: 165000; после: 41250\nsunflower: (330, 500, 3) → (330, 500); диапазон [0, 231]\ndaisies: (400, 500, 3) → (400, 500); диапазон [0, 255]\ncloseup: (263, 320, 3) → (263, 320); диапазон [13, 218]\nЗначения маски: [  0 255]\nВыбрано 82898 из 165000 пикселей (50.24%)\nВсе проверки выполнены успешно.\nОбработано 3 исходных изображения; получено 9 результатов пороговой обработки.\n",
+      "tables": [
+        "| Изображение | Порог Оцу | Белые пиксели: простой | Оцу | Адаптивный |\n|---|---:|---:|---:|---:|\n| Подсолнухи | 104 | 42.02% | 53.21% | 66.56% |\n| Ромашки на тёмном фоне | 124 | 33.19% | 33.77% | 63.62% |\n| Ромашка крупным планом | 140 | 78.43% | 60.23% | 79.29% |",
+        "| Изображение | σ до | σ после | P95 − P5 до | P95 − P5 после |\n|---|---:|---:|---:|---:|\n| Подсолнухи | 57.07 | 73.63 | 170.0 | 228.0 |\n| Ромашки на тёмном фоне | 90.34 | 76.40 | 252.0 | 237.0 |\n| Ромашка крупным планом | 24.88 | 73.73 | 78.0 | 230.0 |"
+      ],
+      "source_images": {
+        "sunflower": {
+          "source": "flowers/sunflower/1008566138_6927679c8a.jpg",
+          "shape": [
+            330,
+            500,
+            3
+          ],
+          "jpeg_base64_sha256": "8fd0ad64987dc52547874cebe3ccb2765f49f6b12eddd3d55225195a8d4fb9ce"
+        },
+        "daisies": {
+          "source": "flowers/daisy/102841525_bd6628ae3c.jpg",
+          "shape": [
+            400,
+            500,
+            3
+          ],
+          "jpeg_base64_sha256": "47fb5a2ee3b6d1cbf534caeb3d98a500f199cd3c69892b82d22906c176d3764e"
+        },
+        "closeup": {
+          "source": "flowers/daisy/100080576_f52e8ee070_n.jpg",
+          "shape": [
+            263,
+            320,
+            3
+          ],
+          "jpeg_base64_sha256": "019363e9aabdc6c3ac916f2fd22c83aae6291702a9b05d0064398fa1195fb5e6"
+        }
+      }
+    },
+    {
+      "notebook": "lab2/opencv_10_filters.ipynb",
+      "sha256": "62e449e8e1f8d151df4933148332af52b6774e1bf8fbb69f257dc004e8e20298",
+      "executed_code_cells": [
+        2,
+        3,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25,
+        28,
+        31,
+        34,
+        37
+      ],
+      "saved_tables_match": true,
+      "assertions_passed": true,
+      "stdout": "Python: 3.12.13\nOpenCV: 4.13.0\nNumPy: 2.1.3\nMatplotlib: 3.10.8\nsunflower: flowers/sunflower/1008566138_6927679c8a.jpg; shape=(330, 500, 3)\ndaisies: flowers/daisy/102841525_bd6628ae3c.jpg; shape=(400, 500, 3)\ncloseup: flowers/daisy/100080576_f52e8ee070_n.jpg; shape=(263, 320, 3)\nУспешно: 10 фильтров × 3 исходных изображения = 30 результатов.\nРазмеры и типы корректны, исходные фотографии не изменены.\n",
+      "tables": [],
+      "source_images": {
+        "sunflower": {
+          "source": "flowers/sunflower/1008566138_6927679c8a.jpg",
+          "shape": [
+            330,
+            500,
+            3
+          ],
+          "jpeg_base64_sha256": "8fd0ad64987dc52547874cebe3ccb2765f49f6b12eddd3d55225195a8d4fb9ce"
+        },
+        "daisies": {
+          "source": "flowers/daisy/102841525_bd6628ae3c.jpg",
+          "shape": [
+            400,
+            500,
+            3
+          ],
+          "jpeg_base64_sha256": "47fb5a2ee3b6d1cbf534caeb3d98a500f199cd3c69892b82d22906c176d3764e"
+        },
+        "closeup": {
+          "source": "flowers/daisy/100080576_f52e8ee070_n.jpg",
+          "shape": [
+            263,
+            320,
+            3
+          ],
+          "jpeg_base64_sha256": "019363e9aabdc6c3ac916f2fd22c83aae6291702a9b05d0064398fa1195fb5e6"
+        }
+      }
+    }
+  ]
+}

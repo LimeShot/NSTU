@@ -1,0 +1,53 @@
+{
+  "dataset": "data/synthetic_aspect_attr_v2_batch_5.json",
+  "rows": 4500,
+  "label_counts": {
+    "positive": 1500,
+    "neutral": 1500,
+    "negative": 1500
+  },
+  "label_shares": {
+    "positive": 0.3333,
+    "neutral": 0.3333,
+    "negative": 0.3333
+  },
+  "source_counts": {
+    "lenta": 1644,
+    "twitter": 1620,
+    "lj": 1236
+  },
+  "platform_counts": {
+    "lenta": 1644,
+    "twitter": 1620,
+    "lj": 1236
+  },
+  "ner_counts": {
+    "PER": 2261,
+    "ORG": 2239
+  },
+  "ner_shares": {
+    "PER": 0.5024,
+    "ORG": 0.4976
+  },
+  "missing_aspect": 0,
+  "missing_ner": 0,
+  "aspect_not_in_text": 0,
+  "duplicate_text_rows": 0,
+  "duplicate_text_groups": 0,
+  "duplicate_text_aspect_pair_rows": 0,
+  "overlap_train_no_test_rows": 0,
+  "overlap_test_no_train_rows": 0,
+  "words_mean": 13.4,
+  "words_median": 13.0,
+  "words_min": 5,
+  "words_max": 35,
+  "chars_mean": 94.28,
+  "chars_median": 93.0,
+  "chars_min": 28,
+  "chars_max": 203,
+  "aspect_words_mean": 1.57,
+  "aspect_words_median": 1.0,
+  "unique_aspect_count": 2346,
+  "unique_aspect_share": 0.5213,
+  "unique_subtopic_count": 22
+}

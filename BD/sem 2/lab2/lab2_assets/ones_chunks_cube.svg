@@ -1,0 +1,20 @@
+<svg width="550" height="466" style="stroke:rgb(0,0,0);stroke-width:1" >
+
+  <!-- Horizontal lines -->
+  <line x1="0" y1="0" x2="500" y2="0" style="stroke-width:2" />
+  <line x1="0" y1="208" x2="500" y2="208" />
+  <line x1="0" y1="416" x2="500" y2="416" style="stroke-width:2" />
+
+  <!-- Vertical lines -->
+  <line x1="0" y1="0" x2="0" y2="416" style="stroke-width:2" />
+  <line x1="166" y1="0" x2="166" y2="416" />
+  <line x1="333" y1="0" x2="333" y2="416" />
+  <line x1="500" y1="0" x2="500" y2="416" style="stroke-width:2" />
+
+  <!-- Colored Rectangle -->
+  <polygon points="0.0,0.0 500.0,0.0 500.0,416.6666666666667 0.0,416.6666666666667" style="fill:#ECB172A0;stroke-width:0"/>
+
+  <!-- Text -->
+  <text x="250.0" y="436.6666666666667" font-size="1.0rem" font-weight="100" text-anchor="middle" >12000</text>
+  <text x="520.0" y="208.33333333333334" font-size="1.0rem" font-weight="100" text-anchor="middle" transform="rotate(-90,520.0,208.33333333333334)">10000</text>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+  <rect width="600" height="450" fill="white"/>
+  <line x1="60" y1="390" x2="540" y2="390" stroke="#222" stroke-width="1.5"/>
+  <line x1="60" y1="390" x2="60" y2="45" stroke="#222" stroke-width="1.5"/>
+  <path d="M540 390 L528 384 L528 396 Z" fill="#222"/>
+  <path d="M60 45 L54 57 L66 57 Z" fill="#222"/>
+  <text x="546" y="394" font-family="Liberation Serif, serif" font-size="18">x1</text>
+  <text x="48" y="35" font-family="Liberation Serif, serif" font-size="18">x2</text>
+
+  <g stroke="#ddd" stroke-width="1">
+    <line x1="105" y1="390" x2="105" y2="45"/>
+    <line x1="150" y1="390" x2="150" y2="45"/>
+    <line x1="195" y1="390" x2="195" y2="45"/>
+    <line x1="240" y1="390" x2="240" y2="45"/>
+    <line x1="285" y1="390" x2="285" y2="45"/>
+    <line x1="330" y1="390" x2="330" y2="45"/>
+    <line x1="375" y1="390" x2="375" y2="45"/>
+    <line x1="420" y1="390" x2="420" y2="45"/>
+    <line x1="465" y1="390" x2="465" y2="45"/>
+    <line x1="60" y1="345" x2="540" y2="345"/>
+    <line x1="60" y1="300" x2="540" y2="300"/>
+    <line x1="60" y1="255" x2="540" y2="255"/>
+    <line x1="60" y1="210" x2="540" y2="210"/>
+    <line x1="60" y1="165" x2="540" y2="165"/>
+    <line x1="60" y1="120" x2="540" y2="120"/>
+    <line x1="60" y1="75" x2="540" y2="75"/>
+  </g>
+
+  <polygon points="60,390 465,390 330,255 60,120" fill="#d9e8ff" fill-opacity="0.65" stroke="#1f5fbf" stroke-width="2"/>
+  <line x1="60" y1="120" x2="330" y2="255" stroke="#1f5fbf" stroke-width="2"/>
+  <line x1="465" y1="390" x2="330" y2="255" stroke="#1f5fbf" stroke-width="2"/>
+
+  <circle cx="150" cy="255" r="1" fill="#c62828"/>
+  <circle cx="150" cy="255" r="162" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="8 6"/>
+  <circle cx="150" cy="255" r="343" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="8 6"/>
+
+  <g fill="#111" font-family="Liberation Serif, serif" font-size="16">
+    <text x="42" y="410">0</text>
+    <text x="458" y="412">P2(9;0)</text>
+    <text x="336" y="250">P3(6;3)</text>
+    <text x="66" y="112">P4(0;6)</text>
+    <text x="76" y="382">P1(0;0)</text>
+    <text x="158" y="250">M0(2;3)</text>
+    <text x="275" y="120">z = 13</text>
+    <text x="420" y="85">z = 58</text>
+  </g>
+
+  <g fill="#1f5fbf">
+    <circle cx="60" cy="390" r="4"/>
+    <circle cx="465" cy="390" r="4"/>
+    <circle cx="330" cy="255" r="4"/>
+    <circle cx="60" cy="120" r="4"/>
+  </g>
+  <circle cx="150" cy="255" r="5" fill="#c62828"/>
+</svg>

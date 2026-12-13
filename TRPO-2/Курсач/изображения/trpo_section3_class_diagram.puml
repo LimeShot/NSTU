@@ -1,0 +1,123 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  ArrowColor #334155
+}
+
+class User {
+  +id: int
+  +login: string
+  +passwordHash: string
+  +isActive: bool
+}
+
+class Role {
+  +id: int
+  +code: string
+  +name: string
+}
+
+class Student {
+  +id: int
+  +fullName: string
+  +recordBook: string
+  +status: string
+}
+
+class Teacher {
+  +id: int
+  +fullName: string
+  +department: string
+}
+
+class StudyGroup {
+  +id: int
+  +name: string
+  +course: int
+  +direction: string
+}
+
+class Discipline {
+  +id: int
+  +name: string
+  +semester: int
+}
+
+class Classroom {
+  +id: int
+  +number: string
+  +building: string
+}
+
+class Lesson {
+  +id: int
+  +date: date
+  +startTime: time
+  +endTime: time
+  +type: string
+  +state: LessonState
+  +open()
+  +close()
+  +isEditable(): bool
+}
+
+class AttendanceRecord {
+  +id: int
+  +fixedAt: datetime
+  +comment: string
+  +changeStatus(status, reason)
+  +requireReason(): bool
+}
+
+class AttendanceStatus {
+  +id: int
+  +code: string
+  +name: string
+}
+
+class AttendanceCode {
+  +id: int
+  +code: string
+  +expiresAt: datetime
+  +active: bool
+  +isExpired(): bool
+  +deactivate()
+}
+
+class Report {
+  +id: int
+  +type: string
+  +periodFrom: date
+  +periodTo: date
+  +build()
+  +export(format)
+}
+
+class AuditLog {
+  +id: int
+  +action: string
+  +oldValue: string
+  +newValue: string
+  +reason: string
+  +createdAt: datetime
+}
+
+User "*" -- "*" Role
+User "1" -- "0..1" Student
+User "1" -- "0..1" Teacher
+StudyGroup "1" -- "*" Student
+Teacher "1" -- "*" Lesson
+StudyGroup "1" -- "*" Lesson
+Discipline "1" -- "*" Lesson
+Classroom "1" -- "*" Lesson
+Lesson "1" -- "*" AttendanceRecord
+Student "1" -- "*" AttendanceRecord
+AttendanceStatus "1" -- "*" AttendanceRecord
+Lesson "1" -- "0..1" AttendanceCode
+Report "*" --> User : createdBy
+AuditLog "*" --> User : actor
+AuditLog "*" --> AttendanceRecord : changedRecord
+@enduml

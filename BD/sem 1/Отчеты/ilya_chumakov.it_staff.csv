@@ -1,0 +1,6 @@
+_id,name,department,age,experience,firstSalary,secondSalary,bonus,projects,skills[0],skills[1],skills[2],skills[3],jobTitle,lastModified
+6a08a7d1d718e074193682d1,Ivan Petrov,Development,27,5,85000,92000,12000,7,JavaScript,Node.js,MongoDB,Docker,Backend Developer,
+6a08a7d1d718e074193682d2,Anna Smirnova,Analytics,31,7,90000,98000,16500,9,Python,SQL,Power BI,Pandas,Data Analyst,
+6a08a7d1d718e074193682d3,Oleg Sokolov,Development,25,3,78000,86000,10000,6,HTML,CSS,React,TypeScript,Frontend Developer,
+6a08a7d1d718e074193682d4,Maria Kuznetsova,DevOps,35,10,110000,125000,20000,8,Linux,Docker,Kubernetes,CI/CD,DevOps Engineer,
+6a08a7d1d718e074193682d5,Dmitry Volkov,Testing,29,5,70000,76000,9000,7,Postman,Selenium,SQL,Python,QA Engineer,2026-05-16T17:45:04.808Z

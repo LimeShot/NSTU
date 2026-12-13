@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Форма оценки эвристик</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #17202a;
+      --muted: #667085;
+      --line: #d7dde5;
+      --accent: #3457d5;
+      --accent-soft: #eef2ff;
+      --danger: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 32px auto 64px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 38px);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .intro {
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .panel,
+    .group {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgb(16 24 40 / 5%);
+    }
+
+    .panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(180px, 1fr));
+      gap: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      padding: 9px 10px;
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 3px solid rgb(52 87 213 / 15%);
+      border-color: var(--accent);
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 0;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 13px;
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.danger {
+      margin-left: auto;
+      color: var(--danger);
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+      margin-left: 6px;
+    }
+
+    .progress {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e5e9ef;
+      margin-bottom: 20px;
+    }
+
+    .progress > div {
+      width: 0;
+      height: 100%;
+      background: var(--accent);
+      transition: width 180ms ease;
+    }
+
+    .group {
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .group-count {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .heuristic {
+      display: grid;
+      grid-template-columns: 42px minmax(280px, 1.5fr) minmax(120px, 0.45fr) minmax(120px, 0.45fr) minmax(280px, 1.5fr);
+      gap: 12px;
+      align-items: start;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .heuristic:last-child {
+      border-bottom: 0;
+    }
+
+    .number {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 750;
+    }
+
+    .heuristic-text {
+      padding-top: 7px;
+    }
+
+    .field-title {
+      display: none;
+    }
+
+    .legend {
+      margin-top: 20px;
+      padding: 18px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .legend strong {
+      color: var(--text);
+    }
+
+    @media (max-width: 900px) {
+      .panel {
+        grid-template-columns: 1fr;
+      }
+
+      .heuristic {
+        grid-template-columns: 42px 1fr;
+      }
+
+      .heuristic-text,
+      .score-field,
+      .severity-field,
+      .comment-field {
+        grid-column: 2;
+      }
+
+      .field-title {
+        display: inline;
+      }
+
+      button.danger {
+        margin-left: 0;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        font-size: 11pt;
+      }
+
+      main {
+        width: 100%;
+        margin: 0;
+      }
+
+      .toolbar,
+      .progress,
+      .intro {
+        display: none;
+      }
+
+      .panel,
+      .group {
+        box-shadow: none;
+        break-inside: auto;
+      }
+
+      .heuristic {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Оценка интерфейса по эвристикам</h1>
+    <p class="intro">Форма сохраняет черновик в браузере отдельно для каждого продукта.</p>
+
+    <section class="panel" aria-label="Сведения об обследовании">
+      <label>
+        Продукт
+        <select id="product">
+          <option>Label Studio</option>
+          <option>Argilla</option>
+          <option>Doccano</option>
+          <option>Другой продукт</option>
+        </select>
+      </label>
+      <label>
+        Эксперт
+        <input id="expert" type="text" placeholder="ФИО или номер участника">
+      </label>
+      <label>
+        Дата обследования
+        <input id="date" type="date">
+      </label>
+    </section>
+
+    <div class="toolbar">
+      <button class="primary" id="export-md" type="button">Скачать Markdown</button>
+      <button id="export-csv" type="button">Скачать CSV</button>
+      <button id="print" type="button">Печать / PDF</button>
+      <span class="status" id="status" role="status">Черновик сохранён</span>
+      <button class="danger" id="reset" type="button">Очистить продукт</button>
+    </div>
+
+    <div class="progress" aria-label="Прогресс заполнения">
+      <div id="progress-bar"></div>
+    </div>
+
+    <form id="evaluation-form"></form>
+
+    <section class="panel legend">
+      <p><strong>Шкала:</strong> 1 — полностью соответствует; 0,75 — в основном соответствует; 0,5 — частично соответствует; 0,25 — почти не соответствует; 0 — не соответствует; «—» — неприменимо; «?» — невозможно проверить.</p>
+    </section>
+  </main>
+
+  <script>
+    const groups = [
+      {
+        title: "Общие UX-эвристики",
+        items: [
+          "Пользователь должен понимать назначение продукта и основные сценарии работы с ним.",
+          "Пользователь должен понимать, в каком проекте, датасете или рабочем пространстве он сейчас находится.",
+          "Основные разделы интерфейса должны соответствовать задачам пользователя, а не внутренней технической структуре системы.",
+          "Навигация между основными разделами должна быть стабильной и предсказуемой.",
+          "Важные действия должны быть доступны без длинной цепочки переходов.",
+          "Интерфейс должен использовать понятные термины предметной области.",
+          "Система должна явно показывать результат выполненного действия.",
+          "Ошибки должны объясняться понятным языком и содержать возможный способ исправления.",
+          "Интерфейс должен предотвращать потерю данных пользователя.",
+          "Пользователь должен иметь возможность отменить, исправить или пересмотреть ошибочное действие."
+        ]
+      },
+      {
+        title: "Работа с проектом и датасетом",
+        items: [
+          "Создание нового проекта должно включать минимально необходимые параметры задачи.",
+          "Импорт датасета должен сопровождаться предварительным просмотром данных.",
+          "При импорте должна быть возможность сопоставить колонки файла с полями системы.",
+          "Система должна предупреждать об отсутствующих или некорректных обязательных полях.",
+          "Пользователь должен видеть общее состояние датасета после импорта.",
+          "Система должна показывать распределение примеров по классам.",
+          "Система должна показывать распределение по важным метаданным.",
+          "Табличное представление должно поддерживать поиск, сортировку и фильтрацию.",
+          "Активные фильтры должны быть явно видны пользователю.",
+          "Пользователь должен иметь возможность быстро открыть отдельный пример из списка."
+        ]
+      },
+      {
+        title: "Разметка и проверка примеров",
+        items: [
+          "В карточке примера должны быть видны все данные, необходимые для принятия решения о разметке.",
+          "Выбор метки должен быть быстрым и однозначным.",
+          "Система должна поддерживать последовательную работу с очередью примеров.",
+          "Пользователь должен видеть статус проверки каждого примера.",
+          "Пользователь должен иметь возможность исправить существующую разметку.",
+          "Система должна сохранять информацию об изменениях разметки.",
+          "Пользователь должен иметь возможность оставить комментарий к примеру или изменению метки.",
+          "Интерфейс должен помогать отличать проверенные примеры от непроверенных."
+        ]
+      },
+      {
+        title: "Экспорт и воспроизводимость",
+        items: [
+          "Экспорт должен позволять выбрать состав итогового набора данных.",
+          "Экспорт должен сохранять не только тексты и метки, но и важные метаданные."
+        ]
+      }
+    ];
+
+    const scoreOptions = [
+      ["", "Не выбрано"],
+      ["1", "1 — полностью"],
+      ["0,75", "0,75 — в основном"],
+      ["0,5", "0,5 — частично"],
+      ["0,25", "0,25 — почти нет"],
+      ["0", "0 — не соответствует"],
+      ["-", "— неприменимо"],
+      ["?", "? — нельзя проверить"]
+    ];
+
+    const severityOptions = [
+      ["", "Не выбрано"],
+      ["0", "0 — проблемы нет"],
+      ["0,25", "0,25 — малая"],
+      ["0,5", "0,5 — средняя"],
+      ["0,75", "0,75 — высокая"],
+      ["1", "1 — критическая"],
+      ["-", "— неприменимо"],
+      ["?", "? — нельзя оценить"]
+    ];
+
+    const form = document.querySelector("#evaluation-form");
+    const product = document.querySelector("#product");
+    const expert = document.querySelector("#expert");
+    const date = document.querySelector("#date");
+    const status = document.querySelector("#status");
+    const progressBar = document.querySelector("#progress-bar");
+    const flatItems = groups.flatMap(group => group.items);
+    let saveTimer;
+
+    function optionMarkup(options) {
+      return options.map(([value, label]) =>
+        `<option value="${value}">${label}</option>`
+      ).join("");
+    }
+
+    function renderForm() {
+      let number = 0;
+      form.innerHTML = groups.map(group => {
+        const rows = group.items.map(text => {
+          number += 1;
+          return `
+            <article class="heuristic" data-number="${number}">
+              <div class="number">${number}</div>
+              <p class="heuristic-text">${text}</p>
+              <label class="score-field">
+                <span class="field-title">Оценка</span>
+                <select name="score-${number}" aria-label="Оценка эвристики ${number}">
+                  ${optionMarkup(scoreOptions)}
+                </select>
+              </label>
+              <label class="severity-field">
+                <span class="field-title">Серьёзность</span>
+                <select name="severity-${number}" aria-label="Серьёзность проблемы ${number}">
+                  ${optionMarkup(severityOptions)}
+                </select>
+              </label>
+              <label class="comment-field">
+                <span class="field-title">Комментарий и идея для продукта</span>
+                <textarea name="comment-${number}" aria-label="Комментарий к эвристике ${number}" placeholder="Что обнаружено? Где это видно? Что стоит учесть в своём продукте?"></textarea>
+              </label>
+            </article>
+          `;
+        }).join("");
+
+        return `
+          <section class="group">
+            <header class="group-header">
+              <h2>${group.title}</h2>
+              <span class="group-count">${group.items.length} эвристик</span>
+            </header>
+            ${rows}
+          </section>
+        `;
+      }).join("");
+    }
+
+    function storageKey() {
+      return `heuristic-evaluation:${product.value}`;
+    }
+
+    function collectData() {
+      const entries = flatItems.map((text, index) => {
+        const number = index + 1;
+        return {
+          number,
+          text,
+          score: form.elements[`score-${number}`].value,
+          severity: form.elements[`severity-${number}`].value,
+          comment: form.elements[`comment-${number}`].value.trim()
+        };
+      });
+
+      return {
+        product: product.value,
+        expert: expert.value.trim(),
+        date: date.value,
+        entries
+      };
+    }
+
+    function save() {
+      localStorage.setItem(storageKey(), JSON.stringify(collectData()));
+      status.textContent = "Черновик сохранён";
+      updateProgress();
+    }
+
+    function scheduleSave() {
+      status.textContent = "Сохранение…";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 250);
+    }
+
+    function load() {
+      const raw = localStorage.getItem(storageKey());
+      const data = raw ? JSON.parse(raw) : null;
+
+      expert.value = data?.expert ?? "";
+      date.value = data?.date ?? new Date().toISOString().slice(0, 10);
+
+      flatItems.forEach((_, index) => {
+        const number = index + 1;
+        const entry = data?.entries?.[index];
+        form.elements[`score-${number}`].value = entry?.score ?? "";
+        form.elements[`severity-${number}`].value = entry?.severity ?? "";
+        form.elements[`comment-${number}`].value = entry?.comment ?? "";
+      });
+
+      status.textContent = raw ? "Черновик загружен" : "Новый бланк";
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const completed = collectData().entries.filter(entry => entry.score !== "").length;
+      const percent = Math.round(completed / flatItems.length * 100);
+      progressBar.style.width = `${percent}%`;
+      progressBar.parentElement.title = `Заполнено оценок: ${completed} из ${flatItems.length}`;
+    }
+
+    function escapeMarkdown(value) {
+      return String(value ?? "")
+        .replaceAll("\\", "\\\\")
+        .replaceAll("|", "\\|")
+        .replaceAll("\n", "<br>");
+    }
+
+    function csvCell(value) {
+      return `"${String(value ?? "").replaceAll('"', '""')}"`;
+    }
+
+    function safeFilename(value) {
+      return value.replace(/[\\/:*?"<>|]+/g, "_").trim() || "оценка";
+    }
+
+    function download(content, filename, type) {
+      const blob = new Blob(["\uFEFF", content], { type });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function exportMarkdown() {
+      save();
+      const data = collectData();
+      const lines = [
+        `## Таблица эвристического обследования ${data.product}`,
+        "",
+        `**Эксперт:** ${data.expert || "не указан"}  `,
+        `**Дата:** ${data.date || "не указана"}`,
+        "",
+        "| № | Эвристика | Оценка | Серьёзность | Комментарий и идея для собственного продукта |",
+        "| -: | --- | ---: | ---: | --- |",
+        ...data.entries.map(entry =>
+          `| ${entry.number} | ${escapeMarkdown(entry.text)} | ${entry.score || "—"} | ${entry.severity || "—"} | ${escapeMarkdown(entry.comment)} |`
+        ),
+        ""
+      ];
+
+      download(
+        lines.join("\n"),
+        `${safeFilename(data.product)} — оценка эвристик.md`,
+        "text/markdown;charset=utf-8"
+      );
+    }
+
+    function exportCsv() {
+      save();
+      const data = collectData();
+      const rows = [
+        ["Продукт", "Эксперт", "Дата", "№", "Эвристика", "Оценка", "Серьёзность", "Комментарий"],
+        ...data.entries.map(entry => [
+          data.product,
+          data.expert,
+          data.date,
+          entry.number,
+          entry.text,
+          entry.score,
+          entry.severity,
+          entry.comment
+        ])
+      ];
+
+      download(
+        rows.map(row => row.map(csvCell).join(";")).join("\n"),
+        `${safeFilename(data.product)} — оценка эвристик.csv`,
+        "text/csv;charset=utf-8"
+      );
+    }
+
+    renderForm();
+    load();
+
+    form.addEventListener("input", scheduleSave);
+    expert.addEventListener("input", scheduleSave);
+    date.addEventListener("input", scheduleSave);
+    product.addEventListener("change", load);
+    document.querySelector("#export-md").addEventListener("click", exportMarkdown);
+    document.querySelector("#export-csv").addEventListener("click", exportCsv);
+    document.querySelector("#print").addEventListener("click", () => window.print());
+    document.querySelector("#reset").addEventListener("click", () => {
+      if (!confirm(`Очистить все оценки для «${product.value}»?`)) return;
+      localStorage.removeItem(storageKey());
+      load();
+    });
+  </script>
+</body>
+</html>

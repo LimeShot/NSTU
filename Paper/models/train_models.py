@@ -2,6 +2,7 @@ import os
 import json
 import random
 import argparse
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -366,6 +367,7 @@ def train_one_model(
     weight_decay: float = 0.01,
     seed: int = 42,
     save_initial_model: bool = False,
+    save_trained_model: bool = False,
     loss_weighting: str = "none",
 ):
     print("=" * 80)
@@ -421,6 +423,7 @@ def train_one_model(
     initial_model_dir = os.path.join(output_dir, "initial_models", model_key)
     trained_model_dir = os.path.join(output_dir, "trained_models", model_key)
     checkpoints_dir = os.path.join(output_dir, "checkpoints", model_key)
+    reports_dir = os.path.join(output_dir, "reports", model_key)
 
     if save_initial_model:
         Path(initial_model_dir).mkdir(parents=True, exist_ok=True)
@@ -431,7 +434,7 @@ def train_one_model(
         output_dir=checkpoints_dir,
 
         eval_strategy="epoch",
-        save_strategy="epoch",
+        save_strategy="epoch" if save_trained_model else "no",
         logging_strategy="epoch",
 
         learning_rate=learning_rate,
@@ -441,7 +444,7 @@ def train_one_model(
         max_steps=max_steps,
         weight_decay=weight_decay,
 
-        load_best_model_at_end=True,
+        load_best_model_at_end=save_trained_model,
         metric_for_best_model="macro_f1",
         greater_is_better=True,
 
@@ -485,20 +488,25 @@ def train_one_model(
         output_dict=True,
     )
 
-    Path(trained_model_dir).mkdir(parents=True, exist_ok=True)
+    Path(reports_dir).mkdir(parents=True, exist_ok=True)
 
-    report_path = os.path.join(trained_model_dir, "classification_report_test.json")
+    report_path = os.path.join(reports_dir, "classification_report_test.json")
     with open(report_path, "w", encoding="utf-8") as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
 
-    trainer.save_model(trained_model_dir)
-    tokenizer.save_pretrained(trained_model_dir)
+    if save_trained_model:
+        Path(trained_model_dir).mkdir(parents=True, exist_ok=True)
+        trainer.save_model(trained_model_dir)
+        tokenizer.save_pretrained(trained_model_dir)
+    else:
+        shutil.rmtree(checkpoints_dir, ignore_errors=True)
 
     result = {
         "model_key": model_key,
         "model_name": model_name,
         "loss_weighting": loss_weighting,
-        "trained_model_dir": trained_model_dir,
+        "trained_model_dir": trained_model_dir if save_trained_model else None,
+        "report_path": report_path,
         "initial_model_dir": initial_model_dir if save_initial_model else None,
 
         "val_accuracy": val_metrics.get("eval_accuracy"),
@@ -573,6 +581,11 @@ def main():
         action="store_true",
         help="Сохранить модель сразу после загрузки from_pretrained в output_dir/initial_models.",
     )
+    parser.add_argument(
+        "--save_trained_model",
+        action="store_true",
+        help="Сохранить fine-tuned веса в output_dir/trained_models. По умолчанию сохраняются только метрики.",
+    )
 
     parser.add_argument(
         "--models",
@@ -627,6 +640,7 @@ def main():
                 weight_decay=args.weight_decay,
                 seed=args.seed,
                 save_initial_model=args.save_initial_model,
+                save_trained_model=args.save_trained_model,
                 loss_weighting=args.loss_weighting,
             )
             results.append(result)

@@ -1,0 +1,2 @@
+﻿scenario,train_size,validation_size,test_size,train_label_counts
+attr_synth,4488,728,1341,"{""neutral"": 1063, ""positive"": 1864, ""negative"": 1561}"

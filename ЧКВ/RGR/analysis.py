@@ -2,9 +2,9 @@
 РГР по ЧКВ — статистический анализ датасета Online Shoppers Purchasing Intention.
 
 Гипотезы:
-  H1 (логистическая регрессия): метрики вовлечённости влияют на вероятность покупки (Revenue).
+  H1 (логистическая регрессия): метрики вовлечённости связаны с вероятностью покупки (Revenue).
   H2 (ANOVA/Краскела-Уоллиса + хи-квадрат): тип посетителя связан с вовлечённостью и конверсией.
-  H3 (PCA/факторный анализ): поведенческие метрики сводятся к нескольким латентным факторам.
+  H3 (PCA): метрики представимы меньшим числом содержательно интерпретируемых компонент.
   H4 (k-means): сессии разбиваются на поведенческие сегменты с разной конверсией.
 
 Запуск:  .venv/bin/python analysis.py
@@ -24,7 +24,13 @@ from statsmodels.stats.outliers_influence import variance_inflation_factor
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans
-from sklearn.metrics import roc_auc_score, silhouette_score
+from sklearn.model_selection import StratifiedKFold
+from sklearn.metrics import (
+    adjusted_rand_score,
+    average_precision_score,
+    roc_auc_score,
+    silhouette_score,
+)
 
 sns.set_theme(style="whitegrid")
 RND = 42
@@ -45,8 +51,9 @@ NUMERIC = [
     "ProductRelated", "ProductRelated_Duration",
     "BounceRates", "ExitRates", "PageValues", "SpecialDay",
 ]
-# Ядро предикторов для H1
+# Предикторы для H1
 H1_PREDICTORS = ["ProductRelated_Duration", "PageValues", "BounceRates", "ExitRates"]
+H1_REDUCED_PREDICTORS = ["ProductRelated_Duration", "BounceRates", "ExitRates"]
 
 
 def section(title):
@@ -63,8 +70,12 @@ df = pd.read_csv("data/online_shoppers_intention.csv")
 out("Исходный размер:", df.shape)
 
 dups = df.duplicated().sum()
-df = df.drop_duplicates().reset_index(drop=True)
-out(f"Удалено полных дубликатов: {dups}. Размер после очистки: {df.shape}")
+out(f"Полностью совпадающих строк: {dups}")
+out(
+    "Строки сохранены: набор не содержит идентификатора сессии/пользователя,",
+    "поэтому совпадение агрегированных признаков не доказывает дублирование.",
+)
+out("Размер анализируемой выборки:", df.shape)
 out("Пропусков:", int(df.isnull().sum().sum()))
 
 df["Revenue_int"] = df["Revenue"].astype(int)
@@ -120,7 +131,7 @@ fig, axes = plt.subplots(2, 2, figsize=(11, 8))
 for ax, col in zip(axes.ravel(), H1_PREDICTORS):
     sns.histplot(df[col], bins=50, ax=ax, color="steelblue")
     ax.set_title(col)
-fig.suptitle("Распределения ключевых поведенческих метрик")
+fig.suptitle("Распределения ключевых поведенческих переменных")
 fig.tight_layout()
 fig.savefig("figures/01_histograms.png", dpi=130)
 plt.close(fig)
@@ -153,33 +164,86 @@ plt.close(fig)
 # ===== H1: логистическая регрессия =====
 section("H1. ЛОГИСТИЧЕСКАЯ РЕГРЕССИЯ: метрики вовлечённости -> Revenue")
 
-X = df[H1_PREDICTORS].copy()
-# Лог-преобразование длительности (сильно скошена) для устойчивости
-X["ProductRelated_Duration"] = np.log1p(X["ProductRelated_Duration"])
-Xz = pd.DataFrame(StandardScaler().fit_transform(X), columns=X.columns)  # стандартизация
 y = df["Revenue_int"].values
 
-# Проверка мультиколлинеарности (VIF)
-out("\nПроверка мультиколлинеарности (VIF):")
+def prepare_h1(data, predictors):
+    X = data[predictors].copy()
+    if "ProductRelated_Duration" in X:
+        X["ProductRelated_Duration"] = np.log1p(X["ProductRelated_Duration"])
+    return X
+
+
+def fit_logit(data, predictors):
+    X = prepare_h1(data, predictors)
+    Xz = pd.DataFrame(StandardScaler().fit_transform(X), columns=X.columns)
+    return sm.Logit(y, sm.add_constant(Xz)).fit(disp=False), Xz
+
+
+def cross_validated_predictions(data, predictors):
+    X = prepare_h1(data, predictors)
+    oof = np.empty(len(data))
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RND)
+    for train_idx, test_idx in cv.split(X, y):
+        scaler = StandardScaler()
+        X_train = scaler.fit_transform(X.iloc[train_idx])
+        X_test = scaler.transform(X.iloc[test_idx])
+        fold_model = sm.Logit(
+            y[train_idx], sm.add_constant(X_train, has_constant="add")
+        ).fit(disp=False)
+        oof[test_idx] = fold_model.predict(
+            sm.add_constant(X_test, has_constant="add")
+        )
+    return oof
+
+
+model, Xz = fit_logit(df, H1_PREDICTORS)
+model_reduced, Xz_reduced = fit_logit(df, H1_REDUCED_PREDICTORS)
+
+# Проверка мультиколлинеарности (VIF) полной модели
+out("\nПроверка мультиколлинеарности полной модели (VIF):")
 Xc = sm.add_constant(Xz)
 for i, name in enumerate(Xc.columns):
     out(f"  {name:28s} VIF = {variance_inflation_factor(Xc.values, i):.2f}")
 
-model = sm.Logit(y, Xc).fit(disp=False)
-out("\nРезультаты логистической регрессии (предикторы стандартизованы):")
+out("\nПолная модель, включая PageValues:")
 out(model.summary2().tables[1].round(4).to_string())
-out(f"\nPseudo R2 (McFadden): {model.prsquared:.4f}")
+out(f"Pseudo R2 (McFadden): {model.prsquared:.4f}")
 out(f"LLR p-value (модель в целом): {model.llr_pvalue:.3e}")
 
-pred_prob = model.predict(Xc)
-out(f"ROC-AUC: {roc_auc_score(y, pred_prob):.4f}")
+out("\nСокращённая модель без PageValues:")
+out(model_reduced.summary2().tables[1].round(4).to_string())
+out(f"Pseudo R2 (McFadden): {model_reduced.prsquared:.4f}")
+out(f"LLR p-value (модель в целом): {model_reduced.llr_pvalue:.3e}")
 
-out("\nОтношения шансов (Odds Ratio) на +1 СКО предиктора:")
+pred_full_cv = cross_validated_predictions(df, H1_PREDICTORS)
+pred_reduced_cv = cross_validated_predictions(df, H1_REDUCED_PREDICTORS)
+out("\nКачество по стратифицированной 5-кратной кросс-валидации:")
+out(
+    "  Полная модель:      ROC-AUC=%.4f, PR-AUC=%.4f"
+    % (roc_auc_score(y, pred_full_cv), average_precision_score(y, pred_full_cv))
+)
+out(
+    "  Без PageValues:     ROC-AUC=%.4f, PR-AUC=%.4f"
+    % (
+        roc_auc_score(y, pred_reduced_cv),
+        average_precision_score(y, pred_reduced_cv),
+    )
+)
+out("  Базовая доля покупок (ориентир PR-AUC): %.4f" % y.mean())
+
+out("\nОтношения шансов полной модели (на +1 СКО предиктора):")
 or_tab = pd.DataFrame({
     "OR": np.exp(model.params),
     "p_value": model.pvalues,
 }).round(4)
 out(or_tab.to_string())
+
+out("\nОтношения шансов модели без PageValues (на +1 СКО предиктора):")
+or_tab_reduced = pd.DataFrame({
+    "OR": np.exp(model_reduced.params),
+    "p_value": model_reduced.pvalues,
+}).round(4)
+out(or_tab_reduced.to_string())
 
 # График коэффициентов (OR)
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -191,8 +255,8 @@ ax.errorbar(or_vals, range(len(or_vals)), xerr=err, fmt="o", color="darkred", ca
 ax.axvline(1, ls="--", color="gray")
 ax.set_yticks(range(len(or_vals)))
 ax.set_yticklabels(or_vals.index)
-ax.set_xlabel("Odds Ratio (95% ДИ)")
-ax.set_title("H1: влияние метрик на шансы покупки")
+ax.set_xlabel("Отношение шансов (95% ДИ)")
+ax.set_title("H1: связь переменных с шансами покупки")
 fig.tight_layout()
 fig.savefig("figures/04_h1_odds_ratio.png", dpi=130)
 plt.close(fig)
@@ -232,8 +296,8 @@ fig.savefig("figures/05_h2_conversion.png", dpi=130)
 plt.close(fig)
 
 
-# ===== H3: PCA / факторный анализ =====
-section("H3. PCA / ФАКТОРНЫЙ АНАЛИЗ поведенческих метрик")
+# ===== H3: анализ главных компонент =====
+section("H3. PCA: СНИЖЕНИЕ РАЗМЕРНОСТИ ПОВЕДЕНЧЕСКИХ МЕТРИК")
 
 Xpca = StandardScaler().fit_transform(df[NUMERIC])
 # Тест Бартлетта и KMO
@@ -266,7 +330,7 @@ load = pd.DataFrame(
     pca.components_[:n_keep].T * np.sqrt(pca.explained_variance_[:n_keep]),
     index=NUMERIC, columns=[f"PC{i+1}" for i in range(n_keep)],
 ).round(2)
-out("\nФакторные нагрузки (первые компоненты):")
+out("\nНагрузки первых главных компонент:")
 out(load.to_string())
 
 # Scree plot
@@ -275,7 +339,7 @@ ax.plot(range(1, len(evr) + 1), pca.explained_variance_, "o-", color="purple")
 ax.axhline(1, ls="--", color="gray", label="критерий Кайзера (=1)")
 ax.set_xlabel("Компонента")
 ax.set_ylabel("Собственное значение")
-ax.set_title("H3: график каменистой осыпи (scree plot)")
+ax.set_title("H3: собственные значения главных компонент")
 ax.legend()
 fig.tight_layout()
 fig.savefig("figures/06_h3_scree.png", dpi=130)
@@ -285,19 +349,40 @@ plt.close(fig)
 # ===== H4: кластеризация k-means =====
 section("H4. КЛАСТЕРНЫЙ АНАЛИЗ (k-means) поведенческих сегментов")
 
-Xk = StandardScaler().fit_transform(df[NUMERIC])
+# PageValues исключён из признаков кластеризации: по документации UCI он
+# рассчитывается с учётом транзакций и частично кодирует целевую переменную,
+# поэтому его включение создало бы утечку при последующей проверке связи
+# кластеров с Revenue. Он сохранён в профиле кластеров как описательная
+# характеристика исхода.
+CLUSTER_FEATURES = [c for c in NUMERIC if c != "PageValues"]
+out(f"\nПризнаки кластеризации (PageValues исключён во избежание утечки): {CLUSTER_FEATURES}")
+Xk = StandardScaler().fit_transform(df[CLUSTER_FEATURES])
 inertia, sil = [], []
 Ks = range(2, 8)
 for k in Ks:
     km = KMeans(n_clusters=k, random_state=RND, n_init=10).fit(Xk)
     inertia.append(km.inertia_)
-    sil.append(silhouette_score(Xk[:3000], km.labels_[:3000]))
+    sil.append(
+        silhouette_score(
+            Xk, km.labels_, sample_size=min(3000, len(Xk)), random_state=RND
+        )
+    )
 best_k = list(Ks)[int(np.argmax(sil))]
 out(f"\nСилуэт по k: {dict(zip(Ks, np.round(sil,3)))}")
-out(f"Выбрано число кластеров k={best_k} (макс. силуэт)")
+out(f"Выбрано число кластеров k={best_k} (макс. силуэт случайной подвыборки)")
 
 km = KMeans(n_clusters=best_k, random_state=RND, n_init=10).fit(Xk)
-df["cluster"] = km.labels_
+engagement_order = np.argsort(
+    [
+        df.loc[km.labels_ == label, "ProductRelated_Duration"].mean()
+        for label in range(best_k)
+    ]
+)
+cluster_map = {
+    original_label: ordered_label
+    for ordered_label, original_label in enumerate(engagement_order)
+}
+df["cluster"] = pd.Series(km.labels_).map(cluster_map).to_numpy()
 prof = df.groupby("cluster")[NUMERIC].mean().round(2)
 conv_cl = df.groupby("cluster")["Revenue_int"].mean().round(4)
 size_cl = df["cluster"].value_counts().sort_index()
@@ -305,6 +390,39 @@ out("\nПрофили кластеров (средние по метрикам):
 out(prof.to_string())
 out("\nРазмер кластеров:", size_cl.to_dict())
 out("Конверсия по кластерам:", conv_cl.to_dict())
+
+# Устойчивость к случайной инициализации
+ari = []
+for seed in [0, 1, 2, 3, 4, 10, 99]:
+    labels = KMeans(
+        n_clusters=best_k, random_state=seed, n_init=10
+    ).fit_predict(Xk)
+    ari.append(adjusted_rand_score(df["cluster"], labels))
+out(
+    "Устойчивость к инициализации (ARI относительно основного решения):",
+    np.round(ari, 4).tolist(),
+)
+out(f"Минимальный ARI: {min(ari):.4f}")
+
+# Чувствительность к преобразованию сильно скошенных признаков
+Xk_log = StandardScaler().fit_transform(np.log1p(df[CLUSTER_FEATURES]))
+labels_log = KMeans(
+    n_clusters=best_k, random_state=RND, n_init=10
+).fit_predict(Xk_log)
+ari_log = adjusted_rand_score(df["cluster"], labels_log)
+out(f"ARI исходного и log1p-преобразованного решений: {ari_log:.4f}")
+
+# Статистическая проверка различий конверсии между кластерами
+ct_cluster = pd.crosstab(df["cluster"], df["Revenue"])
+chi2_cl, p_cl, dof_cl, exp_cl = st.chi2_contingency(ct_cluster)
+cramers_v_cl = np.sqrt(
+    chi2_cl / (ct_cluster.values.sum() * (min(ct_cluster.shape) - 1))
+)
+out(
+    "Хи-квадрат (кластер x Revenue):",
+    f"chi2={chi2_cl:.2f}, dof={dof_cl}, p={p_cl:.3e}",
+)
+out(f"Cramér's V для связи кластер x Revenue: {cramers_v_cl:.3f}")
 
 # Метод локтя + силуэт
 fig, axes = plt.subplots(1, 2, figsize=(11, 4))

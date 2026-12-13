@@ -1,0 +1,35 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  ArrowColor #334155
+}
+
+state "Запланировано" as Planned
+state "Открыто" as Opened
+state "Код активен" as CodeActive
+state "Фиксация посещаемости" as Fixation
+state "Проверка журнала" as JournalCheck
+state "Сохранено" as Saved
+state "Проверено" as Checked
+state "Закрыто" as Closed
+state "Исправление" as Correction
+state "Архив" as Archive
+
+[*] --> Planned
+
+Planned --> Opened
+Opened --> CodeActive : код
+Opened --> Fixation : журнал
+CodeActive --> Fixation
+Fixation --> JournalCheck
+JournalCheck --> Saved
+Saved --> Checked
+Checked --> Closed
+Closed --> Correction : исправить
+Correction --> Checked
+Closed --> Archive
+Archive --> [*]
+@enduml

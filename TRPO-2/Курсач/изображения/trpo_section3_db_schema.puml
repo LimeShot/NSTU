@@ -1,0 +1,138 @@
+@startuml
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide methods
+skinparam class {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  ArrowColor #334155
+}
+
+class users <<table>> {
+  id: integer <<PK>>
+  login: varchar
+  password_hash: varchar
+  is_active: boolean
+}
+
+class roles <<table>> {
+  id: integer <<PK>>
+  code: varchar
+  name: varchar
+}
+
+class user_roles <<table>> {
+  user_id: integer <<FK>>
+  role_id: integer <<FK>>
+}
+
+class students <<table>> {
+  id: integer <<PK>>
+  user_id: integer <<FK>>
+  group_id: integer <<FK>>
+  full_name: varchar
+  record_book: varchar
+}
+
+class teachers <<table>> {
+  id: integer <<PK>>
+  user_id: integer <<FK>>
+  full_name: varchar
+  department: varchar
+}
+
+class study_groups <<table>> {
+  id: integer <<PK>>
+  name: varchar
+  course: integer
+  direction: varchar
+}
+
+class disciplines <<table>> {
+  id: integer <<PK>>
+  name: varchar
+  semester: integer
+}
+
+class classrooms <<table>> {
+  id: integer <<PK>>
+  number: varchar
+  building: varchar
+}
+
+class lessons <<table>> {
+  id: integer <<PK>>
+  discipline_id: integer <<FK>>
+  teacher_id: integer <<FK>>
+  group_id: integer <<FK>>
+  classroom_id: integer <<FK>>
+  lesson_date: date
+  start_time: time
+  end_time: time
+  state: varchar
+}
+
+class attendance_statuses <<table>> {
+  id: integer <<PK>>
+  code: varchar
+  name: varchar
+}
+
+class attendance_records <<table>> {
+  id: integer <<PK>>
+  lesson_id: integer <<FK>>
+  student_id: integer <<FK>>
+  status_id: integer <<FK>>
+  fixed_by_user_id: integer <<FK>>
+  fixed_at: datetime
+  comment: text
+  version: integer
+  UNIQUE(lesson_id, student_id)
+}
+
+class attendance_codes <<table>> {
+  id: integer <<PK>>
+  lesson_id: integer <<FK>>
+  code_hash: varchar
+  expires_at: datetime
+  active: boolean
+}
+
+class audit_logs <<table>> {
+  id: integer <<PK>>
+  user_id: integer <<FK>>
+  record_id: integer <<FK>>
+  action: varchar
+  old_value: text
+  new_value: text
+  reason: text
+  created_at: datetime
+}
+
+class reports <<table>> {
+  id: integer <<PK>>
+  created_by_user_id: integer <<FK>>
+  report_type: varchar
+  period_from: date
+  period_to: date
+  file_path: varchar
+}
+
+users ||--o{ user_roles
+roles ||--o{ user_roles
+users ||--o| students
+users ||--o| teachers
+study_groups ||--o{ students
+teachers ||--o{ lessons
+study_groups ||--o{ lessons
+disciplines ||--o{ lessons
+classrooms ||--o{ lessons
+lessons ||--o{ attendance_records
+students ||--o{ attendance_records
+attendance_statuses ||--o{ attendance_records
+users ||--o{ attendance_records
+lessons ||--o| attendance_codes
+users ||--o{ audit_logs
+attendance_records ||--o{ audit_logs
+users ||--o{ reports
+@enduml

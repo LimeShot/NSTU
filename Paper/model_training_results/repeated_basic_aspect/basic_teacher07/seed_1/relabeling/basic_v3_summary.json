@@ -1,0 +1,20 @@
+{
+  "dataset": "basic_v3",
+  "before_count": 4500,
+  "after_confidence_filter_count": 4334,
+  "min_confidence": 0.7,
+  "original_label_counts": {
+    "neutral": 1500,
+    "positive": 1500,
+    "negative": 1500
+  },
+  "teacher_label_counts": {
+    "neutral": 1135,
+    "positive": 1752,
+    "negative": 1447
+  },
+  "changed_label_count": 274,
+  "changed_label_share": 0.06322104291647439,
+  "mean_confidence": 0.9813618136541492,
+  "median_confidence": 0.9969656467437744
+}

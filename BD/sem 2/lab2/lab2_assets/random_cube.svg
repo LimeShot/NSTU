@@ -1,0 +1,35 @@
+<svg width="550" height="550" style="stroke:rgb(0,0,0);stroke-width:1" >
+
+  <!-- Horizontal lines -->
+  <line x1="0" y1="0" x2="500" y2="0" style="stroke-width:2" />
+  <line x1="0" y1="50" x2="500" y2="50" />
+  <line x1="0" y1="100" x2="500" y2="100" />
+  <line x1="0" y1="150" x2="500" y2="150" />
+  <line x1="0" y1="200" x2="500" y2="200" />
+  <line x1="0" y1="250" x2="500" y2="250" />
+  <line x1="0" y1="300" x2="500" y2="300" />
+  <line x1="0" y1="350" x2="500" y2="350" />
+  <line x1="0" y1="400" x2="500" y2="400" />
+  <line x1="0" y1="450" x2="500" y2="450" />
+  <line x1="0" y1="500" x2="500" y2="500" style="stroke-width:2" />
+
+  <!-- Vertical lines -->
+  <line x1="0" y1="0" x2="0" y2="500" style="stroke-width:2" />
+  <line x1="50" y1="0" x2="50" y2="500" />
+  <line x1="100" y1="0" x2="100" y2="500" />
+  <line x1="150" y1="0" x2="150" y2="500" />
+  <line x1="200" y1="0" x2="200" y2="500" />
+  <line x1="250" y1="0" x2="250" y2="500" />
+  <line x1="300" y1="0" x2="300" y2="500" />
+  <line x1="350" y1="0" x2="350" y2="500" />
+  <line x1="400" y1="0" x2="400" y2="500" />
+  <line x1="450" y1="0" x2="450" y2="500" />
+  <line x1="500" y1="0" x2="500" y2="500" style="stroke-width:2" />
+
+  <!-- Colored Rectangle -->
+  <polygon points="0.0,0.0 500.0,0.0 500.0,500.0 0.0,500.0" style="fill:#ECB172A0;stroke-width:0"/>
+
+  <!-- Text -->
+  <text x="250.0" y="520.0" font-size="1.0rem" font-weight="100" text-anchor="middle" >10000</text>
+  <text x="520.0" y="250.0" font-size="1.0rem" font-weight="100" text-anchor="middle" transform="rotate(-90,520.0,250.0)">10000</text>
+</svg>

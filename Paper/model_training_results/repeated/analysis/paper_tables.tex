@@ -1,0 +1,61 @@
+% Сгенерировано models/analyze_repeated_experiments.py.
+% F1 (макро) приведён как среднее $\pm$ ст. отклонение по нескольким seed.
+% Звёзды у $\Delta$ — парный t-тест против baseline (поправка Холма):
+% * $p<0{,}05$, ** $p<0{,}01$, *** $p<0{,}001$.
+
+\begin{table}[t]
+\caption{Обучение только на синтетике (ANOVA $F=135,3$, $p<0{,}001$)}
+\label{tab:labels}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Состав обучения & Объём & F1 (макро) & $\Delta$\\
+\midrule
+Базовый, исходные & 4500 & 0,550\,$\pm$\,0,003 & —\\
+Базовый, учитель 0,7 & 4354 & 0,605\,$\pm$\,0,020 & +0,056\textsuperscript{**}\\
+\addlinespace[2pt]
+Атрибутивный, исходные & 4500 & 0,615\,$\pm$\,0,008 & —\\
+Атрибутивный, учитель 0,0 & 4500 & 0,718\,$\pm$\,0,015 & +0,103\textsuperscript{***}\\
+Атрибутивный, учитель 0,5 & 4487 & \textbf{0,725}\,$\pm$\,0,016 & \textbf{+0,110}\textsuperscript{***}\\
+Атрибутивный, учитель 0,7 & 4259 & 0,710\,$\pm$\,0,016 & +0,095\textsuperscript{***}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Добавление синтетики к полной реальной выборке (ANOVA $F=0,3$, $p=0,809$)}
+\label{tab:full}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Состав обучения & Объём & F1 (макро) & $\Delta$\\
+\midrule
+Только реальные & 4119 & 0,782\,$\pm$\,0,003 & —\\
++ базовая (учитель 0,7) & 8473 & 0,784\,$\pm$\,0,011 & +0,003\\
++ атрибутивная (учитель 0,7) & 8378 & 0,783\,$\pm$\,0,003 & +0,002\\
++ атрибутивная, баланс классов & 5613 & 0,779\,$\pm$\,0,012 & -0,002\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Добавление синтетики при ограниченных данных (ANOVA $F=8,0$, $p=0,002$)}
+\label{tab:lowresource}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Состав обучения & Объём & F1 (макро) & $\Delta$\\
+\midrule
+500 реальных / класс & 1500 & 0,739\,$\pm$\,0,008 & —\\
++ атрибутивная 1:1 & 3000 & 0,750\,$\pm$\,0,010 & +0,011\\
++ атрибутивная 1:2 & 4422 & 0,759\,$\pm$\,0,005 & +0,021\textsuperscript{*}\\
++ атрибутивная 1:3 & 5432 & \textbf{0,760}\,$\pm$\,0,007 & \textbf{+0,021}\textsuperscript{*}\\
+\bottomrule
+\end{tabular}
+\end{table}

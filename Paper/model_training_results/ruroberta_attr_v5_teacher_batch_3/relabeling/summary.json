@@ -1,0 +1,42 @@
+{
+  "basic_v3": {
+    "dataset": "basic_v3",
+    "before_count": 6000,
+    "after_confidence_filter_count": 5297,
+    "min_confidence": 0.7,
+    "original_label_counts": {
+      "neutral": 2000,
+      "positive": 2000,
+      "negative": 2000
+    },
+    "teacher_label_counts": {
+      "neutral": 1961,
+      "positive": 2205,
+      "negative": 1131
+    },
+    "changed_label_count": 510,
+    "changed_label_share": 0.09628091372474985,
+    "mean_confidence": 0.9427455337920323,
+    "median_confidence": 0.9780128598213196
+  },
+  "attr_v3": {
+    "dataset": "attr_v3",
+    "before_count": 4500,
+    "after_confidence_filter_count": 3740,
+    "min_confidence": 0.7,
+    "original_label_counts": {
+      "neutral": 1500,
+      "positive": 1500,
+      "negative": 1500
+    },
+    "teacher_label_counts": {
+      "neutral": 1353,
+      "positive": 1375,
+      "negative": 1012
+    },
+    "changed_label_count": 753,
+    "changed_label_share": 0.2013368983957219,
+    "mean_confidence": 0.9243013933858769,
+    "median_confidence": 0.9578021168708801
+  }
+}

@@ -1,0 +1,42 @@
+@startuml
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam rectangle {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+}
+skinparam database {
+  BackgroundColor #EEF2FF
+  BorderColor #475569
+}
+
+actor "Пользователь" as User
+
+node "Клиентское устройство" {
+  component "Web-интерфейс\nHTML/CSS/JS" as Frontend
+}
+
+node "Сервер приложения" {
+  component "REST API\nконтроллеры" as Controllers
+  component "Сервисы\nбизнес-логики" as Services
+  component "Проверка ролей\nRBAC" as RBAC
+  component "Журнал аудита" as Audit
+  component "Repository/DAO\nORM" as Repositories
+  component "Экспорт отчетов\nCSV/XLSX/PDF" as Export
+}
+
+database "Реляционная БД" as DB
+folder "Файловое\nхранилище" as Files
+cloud "Внешние системы\nрасписание, уведомления" as External
+
+User --> Frontend : работа через браузер
+Frontend --> Controllers : HTTP/HTTPS, JSON
+Controllers --> Services : вызов сценариев
+Services --> RBAC : проверка прав
+Services --> Audit : фиксация действий
+Services --> Repositories : чтение и запись
+Repositories --> DB : SQL/ORM
+Services --> Export : сформировать отчет
+Export --> Files : сохранить файл
+Services --> External : импорт/уведомления
+@enduml

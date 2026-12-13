@@ -1,0 +1,20 @@
+{
+  "dataset": "attr_aspect",
+  "before_count": 4500,
+  "after_confidence_filter_count": 4488,
+  "min_confidence": 0.5,
+  "original_label_counts": {
+    "neutral": 1500,
+    "positive": 1500,
+    "negative": 1500
+  },
+  "teacher_label_counts": {
+    "neutral": 1036,
+    "positive": 1772,
+    "negative": 1680
+  },
+  "changed_label_count": 1174,
+  "changed_label_share": 0.26158645276292336,
+  "mean_confidence": 0.9532552496289399,
+  "median_confidence": 0.9933711588382721
+}

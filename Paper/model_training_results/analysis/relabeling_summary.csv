@@ -1,4 +1,12 @@
 ﻿run,dataset,before_count,after_confidence_filter_count,min_confidence,teacher_label_counts,changed_label_share,mean_confidence,median_confidence
+ruroberta_attr_v4_teacher_conf70,attr_v3,4500,3752,0.7,"{""neutral"": 1207, ""positive"": 1644, ""negative"": 901}",0.1958955223880597,0.9238768443306372,0.9547319412231445
+ruroberta_attr_v4_teacher_conf70,basic_v3,6000,5297,0.7,"{""neutral"": 1961, ""positive"": 2205, ""negative"": 1131}",0.09628091372474985,0.9427455337920323,0.9780128598213196
+ruroberta_attr_v5_teacher_batch_3,attr_v3,4500,3740,0.7,"{""neutral"": 1353, ""positive"": 1375, ""negative"": 1012}",0.2013368983957219,0.9243013933858769,0.9578021168708801
+ruroberta_attr_v5_teacher_batch_3,basic_v3,6000,5297,0.7,"{""neutral"": 1961, ""positive"": 2205, ""negative"": 1131}",0.09628091372474985,0.9427455337920323,0.9780128598213196
+ruroberta_attr_v5_teacher_batch_5,attr_v3,4500,3747,0.7,"{""neutral"": 1434, ""positive"": 1316, ""negative"": 997}",0.21270349613023753,0.9214158865302793,0.9531466960906982
+ruroberta_attr_v5_teacher_batch_5,basic_v3,6000,5297,0.7,"{""neutral"": 1961, ""positive"": 2205, ""negative"": 1131}",0.09628091372474985,0.9427455337920323,0.9780128598213196
+ruroberta_attr_v5_teacher_conf70,attr_v3,4500,3820,0.7,"{""neutral"": 1281, ""positive"": 1457, ""negative"": 1082}",0.1793193717277487,0.9250647665474427,0.9597860276699066
+ruroberta_attr_v5_teacher_conf70,basic_v3,6000,5297,0.7,"{""neutral"": 1961, ""positive"": 2205, ""negative"": 1131}",0.09628091372474985,0.9427455337920323,0.9780128598213196
 ruroberta_teacher_basic_attr_low_relabel_conf_v3,attr_v3,6000,5949,0.5,"{""neutral"": 1773, ""positive"": 2688, ""negative"": 1488}",0.1899478904017482,0.9059179718603826,0.967635452747345
 ruroberta_teacher_basic_attr_low_relabel_conf_v3,basic_v3,6000,5931,0.5,"{""neutral"": 2382, ""positive"": 2256, ""negative"": 1293}",0.12847749114820434,0.8914915659921685,0.9502888321876526
 ruroberta_teacher_basic_attr_v3,attr_v3,6000,5949,0.5,"{""neutral"": 1773, ""positive"": 2688, ""negative"": 1488}",0.1899478904017482,0.9059179718603826,0.967635452747345

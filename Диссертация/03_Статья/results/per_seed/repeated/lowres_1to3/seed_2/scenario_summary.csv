@@ -1,0 +1,2 @@
+﻿scenario,train_size,validation_size,test_size,train_label_counts
+real500_attr_1to3,5552,728,1341,"{""neutral"": 1608, ""positive"": 2000, ""negative"": 1944}"

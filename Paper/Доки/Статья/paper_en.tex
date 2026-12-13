@@ -1,0 +1,621 @@
+\documentclass[10pt,conference,a4paper]{IEEEtran_PIERE}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{flushend}
+
+\newcommand{\modelname}{ruRoBERTa-large}
+\providecommand{\confheader}{PIERE 2026}
+
+\begin{document}
+
+\markboth{\confheader}{}
+
+\title{A Study of Synthetic Data Generation for Aspect-Based Sentiment Analysis of Russian Texts}
+
+\author{
+\IEEEauthorblockN{I.\,V. Chumakov}
+\IEEEauthorblockA{\textit{Novosibirsk State Technical University}\\
+Novosibirsk, Russia\\
+chumakov.2021@stud.nstu.ru}
+\and
+\IEEEauthorblockN{M.\,A. Bakaev}
+\IEEEauthorblockA{\textit{Novosibirsk State Technical University}\\
+Novosibirsk, Russia\\
+bakaev@corp.nstu.ru}
+}
+
+\maketitle
+
+\begin{abstract}
+The practical value of synthetic data depends not only on the generative model,
+but also on the generation configuration, label consistency, and application
+context. We study how to design a synthetic dataset for predicting sentiment
+toward a named entity in Russian messages. We compare a minimal and an
+attribute-guided generation strategy, original labels and labels reassigned by a
+teacher classifier, and three training contexts: synthetic-only, augmentation of
+the full real sample, and low-resource training. Datasets are evaluated by
+intrinsic characteristics and quality on a fixed real CABSAR test. The
+guided strategy raised the share of unique bigrams from 0.555 to 0.747 and of
+trigrams from 0.777 to 0.943, and brought message length closer to the real
+corpus. However, closeness in intrinsic metrics does not determine training
+usefulness: a stronger lever is label consistency. Teacher predictions disagree
+with 26.5\% of original labels, and reassigning them raises synthetic-only
+macro-F1 from 0.615 to 0.725. Usefulness
+also depends on context: on the full sample the effect is statistically
+insignificant and appears only under label scarcity (500 items per class, from
+0.739 to 0.759). Characteristics, label control, and mixing proportion should be
+designed together, given the amount of real data.
+\end{abstract}
+
+\begin{IEEEkeywords}
+synthetic data, data augmentation, large language models, aspect-based
+sentiment analysis, label control, Russian language, low-resource learning
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+In aspect-based sentiment analysis (ABSA) the goal is to predict the attitude
+toward a given entity or its aspect, rather than the overall sentiment of the
+text \cite{pontiki2014semeval}. This setting matters when a single message
+mentions several entities with different evaluations. For Russian it is covered
+by data much worse than document-level sentiment classification.
+
+The available Russian-language resources --- social-media sentiment corpora
+\cite{loukachevitch2016sentirueval} and datasets for entity-oriented sentiment
+in news \cite{golubev2023rusentne} --- are limited in size and topic, and their
+manual annotation remains expensive. The sentiment classes are usually
+imbalanced. In the CABSAR corpus used below, negative examples are almost half
+as frequent as neutral ones. Large language models (LLMs) make it cheap to
+produce labeled examples, but their direct use creates two risks. First,
+synthetic texts are often templated and too formal. Second, the label set in
+the prompt does not guarantee that the actual attitude toward the target entity
+is expressed in the text clearly.
+
+Most applied comparisons reduce the quality of synthetic data to the final
+metric of the classifier. Such an approach does not answer engineering
+questions: which properties of the dataset changed, why a model trained on it
+works poorly on real data, and whether one configuration should be used at
+different amounts of real annotation. We therefore treat the synthetic corpus
+not as a by-product of an LLM, but as a designed object with measurable
+characteristics.
+
+The aim of this work is to derive recommendations on how to design a synthetic
+dataset and what characteristics it should have to be useful for training a
+classifier under different conditions. The basis is an observation that we treat
+as a dilemma. A dataset may look diverse and close to the real corpus by
+intrinsic metrics, and still remain weak training material. To separate these
+two sides, we compare a minimal and an attribute-guided generation strategy,
+original and teacher-reassigned labels, and three application contexts ---
+synthetic-only training, augmentation of the full real sample, and low-resource
+training --- measuring for each dataset both the intrinsic characteristics and
+the quality of a model trained with it on a fixed real CABSAR test.
+
+This work leads to four main conclusions:
+\begin{itemize}
+    \item generation decisions --- attribute-based content control, few-shot
+    example selection, and generation batch size --- systematically increase the
+    intrinsic diversity of the synthetic dataset;
+    \item high intrinsic diversity by itself does not guarantee quality on the
+    real test: a more diverse dataset is not necessarily more useful as training
+    material;
+    \item label consistency matters more than diversity: reassigning labels with
+    a separate teacher classifier markedly improves quality, though part of the
+    gain may come from distilling the teacher's decision boundary rather than from
+    recovering true labels;
+    \item in our experiments, adding synthetic data is most useful under a
+    shortage of real annotation and has almost no effect with the full training
+    sample.
+\end{itemize}
+
+Accordingly, the contribution of this work is a scheme of attribute-guided
+generation of Russian-language aspect-oriented examples, the empirical
+separation of intrinsic diversity and the training usefulness of synthetic data,
+and a sequence for its design and validation for different application contexts.
+
+\section{Related Work}
+
+\subsection{Generative Augmentation of Text Data}
+
+Classical text augmentation methods use word replacement, insertion, swap, and
+deletion \cite{wei2019eda}; their effectiveness depends on the size and
+structure of the source dataset \cite{xu2020augmentation}. Generative methods
+make it possible to create new objects of a target class. LAMBADA fine-tunes a
+language model on the available labeled data and filters the generated examples
+with a classifier \cite{anabytavor2020lambada}. GPT3Mix builds new texts from a
+few in-prompt examples and trains the classifier not on hard classes, but on the
+generator's probabilistic (soft) labels \cite{yoo2021gpt3mix}.
+
+AttrPrompt showed that a simple class-only prompt limits diversity, whereas
+explicitly setting content and style attributes improves the usefulness of the
+dataset \cite{yu2023attrprompt}. At the same time, synthetic augmentation does
+not guarantee a gain. In a number of tasks, human annotation remains more
+useful, and the effect depends on task difficulty and training-set size
+\cite{moller2024parrot}. For social media, the formality gap between real texts
+and LLM-generated texts is also important. In the LoSo system this problem is
+solved by a two-stage scheme, where an LLM creates texts and a small language
+model trained on labeled data of the target domain refines their labels
+\cite{nguyen2024social}.
+
+\subsection{Aspect-Based Sentiment in Russian}
+
+In SemEval-2014, ABSA is defined as extracting the aspects of an entity and the
+sentiment toward each of them \cite{pontiki2014semeval}. For Russian-language
+news, RuSentNE states a close task of classifying the attitude toward a named
+entity \cite{golubev2023rusentne}. The CABSAR corpus was presented for analyzing
+the attitude toward named entities in texts from several sources
+\cite{naumov2020cabsar}; it was later used as additional training data in
+RuSentNE-2023 \cite{moloshnikov2023text2text}. Our study differs in its focus on
+the process of generating training data. We test not a new classifier
+architecture, but the link between engineering decisions, properties of the
+synthetic data, and the final quality on the real test.
+
+\section{Methods}
+
+\subsection{Task and Real Data}
+
+CABSAR is collected from Russian-language Twitter messages, LiveJournal posts,
+and Lenta.ru materials \cite{naumov2020cabsar}. Named-entity recognition and a
+sentiment lexicon were used for preliminary selection. Each text--entity pair
+was assessed by at least three crowdsourcing participants, and the final label
+was chosen by majority vote. The original version contains 5552 unique texts and
+6705 aspect--sentiment pairs.
+
+Each item contains the source text, the target named entity with type
+\texttt{PER} (person) or \texttt{ORG} (organization), its position in the text,
+tokenization and lemmas, the source, and one of three labels of attitude toward
+the entity: \texttt{neutral}, \texttt{positive}, or \texttt{negative}. Following
+the aspect-based setting, the classifier receives two fields --- the text and
+the aspect (the target entity); the model predicts the author's attitude toward
+the given aspect. \modelname, which gave the best result among several
+pre-compared Russian-language and multilingual Transformer models
+\cite{zmitrovich2024family}, is used below as a measurement instrument, not as a
+contribution of the work in itself.
+
+After removing overlaps of normalized texts between the training and test parts,
+the training set contains 4847 items and the test set 1341. From the training
+part, 728 items are stratified out for validation, so the classifier is trained
+on 4119 real examples. The full training part contains 2201 neutral, 1676
+positive, and 970 negative examples; the entity types are represented by 3680
+PER and 1167 ORG items. The sources are Twitter, LiveJournal, and Lenta.ru.
+Internal duplicates within each part are kept as part of the original corpus;
+only the leakage of identical normalized texts between training and test is
+excluded.
+
+\subsection{Experimental Design}
+
+The study is organized as a series of controlled comparisons of how the design
+decisions for a synthetic dataset affect its properties and training usefulness.
+
+\emph{Independent factors and their values:}
+\begin{itemize}
+    \item generation strategy: basic or attribute-guided;
+    \item generation batch size: 1, 3, or 5 messages in one LLM response;
+    \item label source: the generator's original label, or the prediction of a
+    teacher classifier at a confidence threshold of 0.0, 0.5, or 0.7;
+    \item application context: synthetic-only training, addition to the full
+    real sample (including with class balancing), or low-resource training;
+    \item mixing proportion under limited data: 1:1, 1:2, or 1:3 real to
+    synthetic examples.
+\end{itemize}
+
+\emph{Dependent variables:} the intrinsic characteristics of the dataset (mean
+length, TTR, share of unique bigrams and trigrams, mean pairwise cosine
+similarity) and the main quality metric --- macro-averaged F1 on the fixed real
+CABSAR test.
+
+Four hypotheses are tested:
+\begin{itemize}
+    \item[H1:] guided generation (attribute control and dynamic few-shot example
+    selection) increases the intrinsic diversity of the synthetic dataset
+    (higher TTR and share of unique bigrams and trigrams, lower mean pairwise
+    cosine similarity) compared with a fixed basic prompt;
+    \item[H2:] higher intrinsic diversity of the synthetic dataset by itself
+    implies greater training usefulness;
+    \item[H3:] relabeling the synthetic labels with a teacher classifier affects
+    the training usefulness of the dataset;
+    \item[H4:] the usefulness of adding synthetic data depends on the amount of
+    available real annotation.
+\end{itemize}
+
+Each configuration is trained with five random initializations; the result
+tables report means and standard deviations, and the differences are tested for
+statistical significance with paired t-tests over the shared seeds. For the
+intrinsic characteristics, being corpus properties, their pairwise differences
+between datasets are tested by bootstrap resampling over the items, and bootstrap
+standard deviations are reported as a measure of spread.
+
+\subsection{Generation Design}
+
+The synthetic texts were generated by the
+\texttt{deepseek/deepseek-v4-flash} model through the unified OpenRouter API
+\cite{openrouter2026api}. Each final dataset contains 4500 items, 1500 per
+class. The basic prompt sets the target entity, its type, and the label, and
+uses five fixed few-shot examples of the target class.
+
+In the guided strategy, a message configuration is built before each request. It
+includes the type of the target entity (\texttt{PER} or \texttt{ORG}), the
+source (\texttt{twitter}, \texttt{lj}, or \texttt{lenta}), the subtopic, whether
+the message is self-contained or depends on a prior discussion, the author
+context, the region, the formality, and the way the entity is mentioned. The
+sentiment of the whole message is chosen separately from the attitude toward the
+target entity, so that, for example, a neutral retelling of an event may contain
+a negative evaluation of an organization. This separation is needed for the
+aspect-based setting, where the label does not refer to the whole text.
+
+The attributes are set with the dependencies between them in mind. The subtopic
+is chosen first; news and non-news plots use different distributions of sources,
+author context, region, and formality. Thus a news plot more often gets the
+\texttt{lenta} style, a restrained tone, and a federal or international context,
+while an everyday plot gets the features of a social-network message. The
+attribute values are passed to the prompt together with separate style
+requirements for each source.
+
+Three few-shot examples for the guided prompt are selected without repetition
+from the real training part among objects of the target class. Priority is given
+to examples that match the configuration in news or conversational character,
+subtopic, source, and entity type. They serve as a style reference, while the
+prompt forbids copying their plots and facts. In both strategies, five different
+messages are generated per request.
+
+A validator checks for the text, aspect, entity-type, source, and label fields,
+and for the presence of a mention of the aspect in the text, including in an
+admissible word form.
+
+Two complete strategies are compared that differ at the same time in prompt
+content and example selection. Such a comparison shows the effect of the
+combined guided configuration; the contribution of each component separately
+would require a separate factorial test.
+
+For the intrinsic metrics, the baseline for comparison is the dataset with fixed
+examples.
+
+Before the move to the aspect-based setting, an auxiliary experiment with the
+generation batch size was carried out. With the attribute prompt and corpus size
+of 4500 items unchanged, the LLM generated 1, 3, or 5 messages per request. This
+experiment belongs to the earlier setting of overall sentiment and is used only
+to assess the effect of the generation procedure on text properties.
+
+\subsection{Label Control and Application Scenarios}
+
+The label set in the prompt does not guarantee that the actual attitude toward
+the target entity in the generated text really matches it. Therefore the
+generated dataset goes through a separate label-control stage. Following the
+general LoSo scheme with a separate generator and labeling classifier
+\cite{nguyen2024social}, a teacher classifier is applied after generation. It is
+trained only on the real CABSAR training sample and does not use test items. The
+teacher's prediction replaces the label set in the prompt; in addition,
+confidence thresholds of 0.0, 0.5, and 0.7 are examined. Such control does not
+produce a perfect annotation. The teacher inherits the errors and biases of the
+real dataset, but it allows the synthetic labels to be reconciled with the
+decision boundary of the target task.
+
+After label control, the usefulness of the dataset is evaluated by quality on
+the real test in three training scenarios. The main classifier is \modelname;
+all runs use four epochs, a maximum length of 128 tokens, and a learning rate of
+\texttt{2e-5}. Three scenarios are considered: synthetic-only training; the full
+real training sample with added synthetic data, including with class balancing;
+and low-resource training, where 500 real items of each class are taken with
+real-to-synthetic ratios of 1:1, 1:2, and 1:3. The main metric is macro-averaged
+F1 on a single fixed real test sample.
+
+Under limited data, the real examples are selected in a stratified way and
+identically for all compared configurations. Synthetic data is added per class
+up to the target ratio. After filtering by teacher confidence, the available
+distribution becomes imbalanced, so at 1:2 and 1:3 the neutral class cannot
+always be filled to the planned size. The actual training-set size is given in
+the results table. The validation and test samples are not changed.
+
+\subsection{Synthetic Dataset Characteristics}
+
+The intrinsic characteristics --- properties of the dataset itself apart from
+the target task --- are described by the mean length, the type-token ratio
+(TTR), the share of unique bigrams and trigrams, and the mean pairwise cosine
+similarity of embeddings. These indicators describe the diversity inside the
+dataset, but do not prove that the distributions of real and synthetic data
+coincide. Therefore the final criterion is macro-averaged F1 on the real test
+sample.
+
+For a reproducible comparison, all variants use one split, the same
+hyperparameters, and a fixed test sample.
+
+\section{Results}
+
+\subsection{Effect of Generation Batch Size}
+
+The generation batch size --- the number of messages requested in one LLM
+response --- is set in the prompt as the expected number of messages, but does
+not change the content requirements for the text; nevertheless it systematically
+changes the properties of the dataset. Increasing the number of messages in one
+response monotonically raised the diversity (Table~\ref{tab:batch}). When moving
+from one to five messages, TTR grew from 0.148 to 0.181, the share of unique
+bigrams from 0.611 to 0.692, and trigrams from 0.862 to 0.916; by the bootstrap
+test, the growth of TTR and the share of unique bigrams is significant at every
+step of the batch increase ($p<0.001$), and the bootstrap standard deviations do
+not exceed 0.07 word and 0.004 for the n-gram shares. Cosine similarity
+decreased from 0.290 to 0.267; the decrease from batch 1 to batch 5 is
+significant ($p<0.001$), although the adjacent step 1$\to$3 is not. At the same
+time the mean length decreased from 22.33 to 19.93 words and approached the
+18.28 words of the real training corpus.
+
+\begin{table}[t]
+\caption{Effect of the Number of Messages in One LLM Response}
+\label{tab:batch}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.7pt}
+\begin{tabular}{rrrrrr}
+\toprule
+Batch & Words & TTR & 2-gr. & 3-gr. & Cos.\\
+\midrule
+1 & 22.33 & 0.148 & 0.611 & 0.862 & 0.290\\
+3 & 21.56 & 0.169 & 0.664 & 0.901 & 0.283\\
+5 & 19.93 & 0.181 & 0.692 & 0.916 & 0.267\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thus the batch size is a parameter of the properties of the generated dataset,
+not only a way to reduce the number of API requests. A batch of five messages
+gave the highest diversity and the mean length closest to the real corpus. Since
+this experiment was done before the move to the aspect-based task, it is not
+used as evidence of a quality improvement in the aspect-based task.
+
+\subsection{Properties of the Generation Strategies}
+
+The content decisions --- attribute control and dynamic example selection ---
+bring the synthetic data closer to the real corpus by part of the intrinsic
+metrics. In Table~\ref{tab:intrinsic} the guided dataset is more diverse than the
+basic one by the lexical indicators used. TTR increases from 0.160 to 0.222, the
+share of unique bigrams from 0.555 to 0.747, and trigrams from 0.777 to 0.943.
+Cosine similarity changes weakly (from 0.225 to 0.216), and by the bootstrap test
+this difference is not significant ($p=0.24$). The mean length also approaches
+the real training sample. Bootstrap over items confirms the stability of the
+lexical differences: the bootstrap standard deviations do not exceed 0.006 for
+TTR and the n-gram shares and 0.10 word for length, and all pairwise differences
+in TTR and the n-gram shares are significant ($p<0.001$).
+
+\begin{table}[t]
+\caption{Intrinsic Characteristics of the Datasets}
+\label{tab:intrinsic}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Dataset & Words & TTR & 2-gr. & 3-gr. & Cos.\\
+\midrule
+Basic synthetic & 10.69 & 0.160 & 0.555 & 0.777 & 0.225\\
+Attribute synthetic & 14.85 & 0.222 & 0.747 & 0.943 & 0.216\\
+Real training & 18.28 & 0.279 & 0.694 & 0.799 & 0.204\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The observed difference characterizes the strategies as a whole, but does not
+let us assign the effect to one attribute or example-selection method. High
+trigram uniqueness does not mean that the synthetic data reproduces the real
+domain more accurately. An informal look at the examples suggests that the
+attribute texts remain more formal and represent fragments of discussions,
+conversational messages, and obscene vocabulary worse; a systematic manual
+evaluation, however, was not carried out. In addition, TTR depends on corpus size, so the
+comparison with the test sample, which is smaller than the training one, is not
+used as a main conclusion.
+
+\subsection{Effect of Label Control}
+
+Closeness in the intrinsic characteristics by itself does not yet make a dataset
+useful. In synthetic-only training, the basic dataset with original labels gives
+only 0.550 macro-averaged F1, while the more diverse attribute one gives 0.615
+(Table~\ref{tab:labels}). The teacher's predictions disagree on average with
+1192 of the 4500 original labels of the attribute dataset (26.5\%). If the label
+is replaced with the teacher's prediction, the result of the attribute dataset
+grows to 0.718, 0.725, and 0.710 for confidence thresholds 0.0, 0.5, and 0.7
+respectively, and that of the basic one to 0.605; all gains are significant
+(paired t-test, $p<0.001$ for the attribute dataset and $p<0.01$ for the basic
+one). The differences among the thresholds are small and comparable to the
+standard deviation across runs, so what matters is the fact of relabeling
+itself, not the specific threshold. This shows that diversity and label
+consistency are different properties: a more diverse dataset trains a little
+better, but the larger gain comes from reassigning the labels.
+
+\begin{table}[t]
+\caption{Synthetic-Only Training}
+\label{tab:labels}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Training composition & Size & F1 (macro) & $\Delta$\\
+\midrule
+Basic, original & 4500 & 0.550\,$\pm$\,0.003 & ---\\
+Basic, teacher 0.7 & 4354 & 0.605\,$\pm$\,0.020 & +0.056\textsuperscript{**}\\
+\addlinespace[2pt]
+Attribute, original & 4500 & 0.615\,$\pm$\,0.008 & ---\\
+Attribute, teacher 0.0 & 4500 & 0.718\,$\pm$\,0.015 & +0.103\textsuperscript{***}\\
+Attribute, teacher 0.5 & 4487 & \textbf{0.725}\,$\pm$\,0.016 & \textbf{+0.110}\textsuperscript{***}\\
+Attribute, teacher 0.7 & 4259 & 0.710\,$\pm$\,0.016 & +0.095\textsuperscript{***}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Application Context}
+
+On the full real training sample, adding synthetic data does not improve the
+result (Table~\ref{tab:full}). Under the same label control (teacher 0.7) as in
+the other modes, the basic synthetic data gives 0.784 and the attribute one
+0.783, against 0.782 for training on real data only. Class balancing also does
+not change the result (0.779). None of the differences from real-only training
+is statistically significant (paired t-test). That is, with a sufficient
+amount of real annotation, synthetic data gives no gain regardless of the
+generation strategy and the mixing method.
+
+\begin{table}[t]
+\caption{Adding Synthetic Data to the Full Real Sample}
+\label{tab:full}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Training composition & Size & F1 (macro) & $\Delta$\\
+\midrule
+Real only & 4119 & 0.782\,$\pm$\,0.003 & ---\\
++ basic (teacher 0.7) & 8473 & 0.784\,$\pm$\,0.011 & $+0.003$\\
++ attribute (teacher 0.7) & 8378 & 0.783\,$\pm$\,0.003 & $+0.002$\\
++ attribute, class balance & 5613 & 0.779\,$\pm$\,0.012 & $-0.002$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The usefulness of the guided synthetic data is caused by the shortage of real
+annotation. On the full training sample the effect almost disappears
+(Table~\ref{tab:full}), while at 500 real items per class it becomes the most
+pronounced (Table~\ref{tab:lowresource}). The attribute synthetic data improves
+the baseline result at all tested ratios, but the gain becomes statistically
+significant starting from the 1:2 ratio. The 1:2 and 1:3 ratios here are planned
+--- the actual size (Table~\ref{tab:lowresource}) is below 4500 and 6000,
+because after selection by the 0.7 threshold there are not enough neutral
+synthetic examples to fill the class to the target size. At a ratio of about
+1:2, macro-averaged F1 rises from 0.739 to 0.759 ($p<0.05$), and at 1:3 the
+result is practically the same (0.760). A further increase of the proportion
+beyond 1:2 gives no gain. This points to a saturation of the effect of the
+guided strategy under limited real annotation.
+
+The difference between the ratios is small --- 1:2 exceeds 1:1 by 0.009, and 1:3
+practically coincides with 1:2 (a difference of 0.001, within the run-to-run
+spread). Why the gain stops growing after 1:2 cannot be said from our data.
+Therefore 1:2 is a sufficient option among those tested, but not necessarily the
+best in general.
+
+\begin{table}[t]
+\caption{Adding Synthetic Data Under Limited Data}
+\label{tab:lowresource}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrr}
+\toprule
+Training composition & Size & F1 (macro) & $\Delta$\\
+\midrule
+500 real / class & 1500 & 0.739\,$\pm$\,0.008 & ---\\
++ attribute 1:1 & 3000 & 0.750\,$\pm$\,0.010 & $+0.011$\\
++ attribute 1:2 & 4422 & \textbf{0.759}\,$\pm$\,0.005 & \textbf{$+0.021$}\textsuperscript{*}\\
++ attribute 1:3 & 5432 & 0.760\,$\pm$\,0.007 & $+0.021$\textsuperscript{*}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In the modes of adding to real data (the full and the limited samples), the
+synthetic data is taken with teacher labels at a confidence threshold of 0.7. In
+each table, $\Delta$ is computed relative to the corresponding variant without
+synthetic data or without label reassignment.
+
+\section{Discussion}
+
+The observations support a step-by-step design of synthetic data. Attributes and
+prompt examples are used to control the templated style and the structure of
+sources, while the generation batch size affects the diversity and the
+distribution of message length. After this, a separate label-control stage is
+required. Finally, the amount of synthetic data is chosen by the application
+context, not by the principle ``the more, the better''.
+
+\subsection{Hypothesis Testing}
+
+Hypothesis H1 is confirmed: guided generation (attribute control, dynamic
+example selection, and the generation batch size) increases the intrinsic
+diversity of the dataset compared with the basic prompt
+(Tables~\ref{tab:batch}, \ref{tab:intrinsic}); the differences in TTR and the
+shares of unique bigrams and trigrams are significant under the bootstrap
+difference test, while the decrease in mean pairwise cosine similarity is
+significant for the generation batch size, but not for the comparison of the
+strategies.
+
+Hypothesis H2 is rejected. The attribute dataset is far more diverse than the
+basic one (bigram uniqueness 0.555 vs.\ 0.747) and by the intrinsic metrics it
+stands closer to the real corpus, yet in synthetic-only training this large
+diversity gap yields only a modest improvement (0.550 to 0.615), whereas
+relabeling, which does not change the diversity at all, gives a much larger gain
+(0.615 to 0.725). Moreover, the attribute dataset, despite its near-real
+intrinsic profile, still trains far below the real data (0.725 against 0.782).
+This means that n-gram uniqueness and mean cosine similarity do not measure the
+correctness of the aspect label and do not guarantee a match with the real
+distribution: high intrinsic diversity by itself does not guarantee training
+usefulness.
+
+Hypothesis H3 is confirmed: reassigning the labels with a teacher classifier
+significantly improves the quality of training on synthetic data
+(Table~\ref{tab:labels}). For training usefulness label consistency thus matters
+more than intrinsic diversity, although we cannot separate genuine label
+correction from distillation of the teacher's decision boundary, since label
+correctness was not checked manually.
+
+Hypothesis H4 is confirmed: on the full real sample the effect of adding
+synthetic data is statistically insignificant (Table~\ref{tab:full}), while at
+500 items per class the guided synthetic data gives a significant gain
+(Table~\ref{tab:lowresource}). The usefulness of synthetic data depends on the
+amount of available real annotation.
+
+\subsection{Limitations}
+
+The results were obtained on one corpus, with one main LLM and one classifier
+model, so they cannot be transferred to other languages and domains without a
+check. The teacher classifier is trained on the same real distribution on which
+the final model is evaluated, and may reproduce its biases. The intrinsic
+metrics are also sensitive to the dataset size and the embedding model, and a
+systematic manual check of text naturalness and of the correctness of the aspect
+label has not been done yet; our observations on text style rest only on an
+informal inspection of the examples.
+
+\subsection{Practical Sequence}
+
+Based on the results, the following order of work with synthetic data obtained
+with an LLM is proposed:
+\begin{enumerate}
+    \item choose attributes that reflect the structure of the real corpus;
+    \item take the prompt examples dynamically from the available training
+    sample;
+    \item measure duplicates, length, diversity, and the style gap;
+    \item verify or reassign the labels with a separate model;
+    \item choose the amount of synthetic data for the available number of real
+    items;
+    \item confirm the usefulness on a fixed real test sample.
+\end{enumerate}
+
+The first four steps relate to data quality, and the last two to the context of
+its use. Such a decomposition helps to avoid the conclusion of ``bad synthetic
+data'' from one unsuccessful mixed run. The cause may be an inconsistent label,
+a divergence of distributions, or saturation of the full training sample.
+
+\section{Conclusion}
+
+In this work, the task of generating synthetic data is stated as a choice of
+generation configuration, label control, and application context. The generation
+decisions systematically change the properties of the dataset. Increasing the
+number of messages in one response and the attribute-guided strategy raise the
+lexical and n-gram diversity and bring the mean length closer to the real
+corpus. However, closeness in intrinsic metrics does not determine training
+usefulness. A diverse dataset remains weak training material until its labels are
+reassigned. Label consistency matters more than diversity, and reassigning labels
+with a teacher classifier markedly changes the quality on the real test in
+synthetic-only training, although part of this gain may reflect distillation of
+the teacher rather than recovery of true labels. Usefulness also depends on the application
+context. On the full real sample the observed effect is negligible, and it
+appears only under a shortage of annotation: at 500 items per class, adding
+guided synthetic data at a ratio of about 1:2 changes macro-averaged F1 by 0.021
+($p<0.05$). Thus, the usefulness of a synthetic dataset cannot be described by a
+single intrinsic metric. Its characteristics, label consistency, and quality on
+the real test must be designed and evaluated together in the given application
+context.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references_ru}
+
+\end{document}

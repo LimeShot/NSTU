@@ -32,10 +32,11 @@ LABEL_NAME_TO_ID = {value: key for key, value in LABEL_ID_TO_NAME.items()}
 LABEL_NAME_TO_ID.update({"0": 0, "1": 1, "2": 2})
 
 DEFAULT_MODEL = "ai-forever/ruRoberta-large"
-DEFAULT_OUTPUT_DIR = Path("model_training_results") / "ruroberta_synthetic_v3"
-DEFAULT_SCENARIOS = ["real", "basic_synth", "attr_synth", "real_basic", "real_attr"]
+DEFAULT_OUTPUT_DIR = Path("model_training_results") / "ruroberta_synthetic_aspect_v1"
+DEFAULT_SCENARIOS = ["real", "attr_synth", "real_attr"]
 SCENARIO_CHOICES = [
     "real",
+    "real500",
     "basic_synth",
     "attr_synth",
     "real_basic",
@@ -46,7 +47,26 @@ SCENARIO_CHOICES = [
     "real_basic_topup",
     "real_attr_topup",
     "real_basic_attr_topup",
+    "real500_attr_1to3",
 ]
+BASIC_SCENARIOS = {
+    "basic_synth",
+    "real_basic",
+    "real_basic_attr",
+    "real_basic_balanced",
+    "real_basic_topup",
+    "real_basic_attr_topup",
+}
+ATTR_SCENARIOS = {
+    "attr_synth",
+    "real_attr",
+    "real_basic_attr",
+    "real_attr_balanced",
+    "real_attr_topup",
+    "real_basic_attr_topup",
+    "real500_attr_1to3",
+}
+DATASET_COLUMNS = ["text", "aspect", "input_text", "label", "source_dataset"]
 
 
 @dataclass
@@ -76,6 +96,46 @@ def extract_context_text(context: Any) -> str:
         return str(context.get("text", ""))
 
     return ""
+
+
+def extract_item_text(item: dict[str, Any]) -> str:
+    text = item.get("text")
+    if text is None:
+        text = extract_context_text(item.get("context"))
+
+    return str(text) if text is not None else ""
+
+
+def extract_aspect_text(text: str, aspect_data: Any) -> str:
+    if not isinstance(aspect_data, dict):
+        return ""
+
+    aspect_text = aspect_data.get("text")
+    if aspect_text:
+        return normalize_spaces(aspect_text)
+
+    spans = []
+    for loc in aspect_data.get("aspect_loc") or []:
+        try:
+            start = int(loc["pos_start"])
+            end = int(loc["pos_end"])
+        except (KeyError, TypeError, ValueError):
+            continue
+
+        if 0 <= start < end <= len(text):
+            spans.append(text[start:end])
+
+    return normalize_spaces(" ".join(spans))
+
+
+def make_input_text(text: str, aspect: str, use_aspect: bool) -> str:
+    if not use_aspect:
+        return text
+
+    if not aspect:
+        return text
+
+    return f"Текст: {text}\nАспект: {aspect}"
 
 
 def normalize_label(label: Any) -> int:
@@ -119,14 +179,17 @@ def read_json_lines(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def load_dataset(path: Path, dataset_name: str) -> pd.DataFrame:
+def load_dataset(
+    path: Path,
+    dataset_name: str,
+    use_aspect: bool,
+    require_aspect: bool = False,
+) -> pd.DataFrame:
     rows = []
+    missing_aspect_count = 0
 
     for item in read_json_lines(path):
-        text = item.get("text")
-        if text is None:
-            text = extract_context_text(item.get("context"))
-
+        text = extract_item_text(item)
         label = item.get("label")
         if text is None or label is None:
             continue
@@ -135,9 +198,17 @@ def load_dataset(path: Path, dataset_name: str) -> pd.DataFrame:
         if not text:
             continue
 
+        aspect = extract_aspect_text(text, item.get("aspect"))
+        if use_aspect and not aspect:
+            missing_aspect_count += 1
+            if require_aspect:
+                continue
+
         rows.append(
             {
-                "input_text": text,
+                "text": text,
+                "aspect": aspect,
+                "input_text": make_input_text(text, aspect, use_aspect=use_aspect),
                 "label": normalize_label(label),
                 "source_dataset": dataset_name,
             }
@@ -145,12 +216,38 @@ def load_dataset(path: Path, dataset_name: str) -> pd.DataFrame:
 
     df = pd.DataFrame(rows)
     if df.empty:
+        if use_aspect and require_aspect and missing_aspect_count:
+            raise ValueError(
+                f"{path} did not contain rows with aspect. "
+                "Use an aspect-aware synthetic file or pass --text_only for the old baseline."
+            )
+
         raise ValueError(f"{path} did not contain usable rows")
+
+    if use_aspect and missing_aspect_count:
+        message = (
+            f"[WARN] {dataset_name}: {missing_aspect_count} rows without aspect; "
+            "their input_text falls back to text only."
+        )
+        if require_aspect:
+            message = (
+                f"[WARN] {dataset_name}: skipped {missing_aspect_count} rows without aspect."
+            )
+        print(message)
 
     return df
 
 
+def empty_dataset(dataset_name: str) -> pd.DataFrame:
+    df = pd.DataFrame(columns=DATASET_COLUMNS)
+    df["source_dataset"] = df["source_dataset"].astype(object)
+    return df
+
+
 def sample_per_label(df: pd.DataFrame, limit: int | None, seed: int) -> pd.DataFrame:
+    if df.empty:
+        return df
+
     if limit is None or limit <= 0:
         return df
 
@@ -186,12 +283,57 @@ def select_balance_topup(
     extra_per_label: int,
     seed: int,
 ) -> pd.DataFrame:
+    if synthetic_df.empty:
+        return synthetic_df.iloc[0:0].copy()
+
     real_counts = real_train_part["label"].value_counts().to_dict()
     target_count = max(real_counts.values()) + max(0, extra_per_label)
     parts = []
 
     for label in sorted(LABEL_ID_TO_NAME):
         needed = max(0, target_count - int(real_counts.get(label, 0)))
+        if needed == 0:
+            continue
+
+        candidates = synthetic_df[synthetic_df["label"] == label]
+        if candidates.empty:
+            print(f"[WARN] No synthetic candidates for label {LABEL_ID_TO_NAME[label]}")
+            continue
+
+        sample_size = min(needed, len(candidates))
+        parts.append(candidates.sample(n=sample_size, random_state=seed + label))
+
+        if sample_size < needed:
+            print(
+                "[WARN] Not enough synthetic candidates for "
+                f"{LABEL_ID_TO_NAME[label]}: needed={needed}, sampled={sample_size}"
+            )
+
+    if not parts:
+        return synthetic_df.iloc[0:0].copy()
+
+    return (
+        pd.concat(parts, ignore_index=True)
+        .sample(frac=1.0, random_state=seed)
+        .reset_index(drop=True)
+    )
+
+
+def select_synthetic_ratio(
+    real_limited: pd.DataFrame,
+    synthetic_df: pd.DataFrame,
+    synthetic_per_real: int,
+    seed: int,
+) -> pd.DataFrame:
+    if synthetic_df.empty or real_limited.empty or synthetic_per_real <= 0:
+        return synthetic_df.iloc[0:0].copy()
+
+    parts = []
+    real_counts = real_limited["label"].value_counts().to_dict()
+
+    for label in sorted(LABEL_ID_TO_NAME):
+        real_count = int(real_counts.get(label, 0))
+        needed = real_count * synthetic_per_real
         if needed == 0:
             continue
 
@@ -228,6 +370,8 @@ def build_scenarios(
     full_basic: pd.DataFrame,
     full_attr: pd.DataFrame,
     topup_extra_per_label: int,
+    limited_real_per_label: int,
+    synthetic_per_real: int,
     seed: int,
 ) -> dict[str, Scenario]:
     basic_balanced = select_balance_topup(real_train_part, basic, extra_per_label=0, seed=seed)
@@ -241,9 +385,17 @@ def build_scenarios(
         extra_per_label=topup_extra_per_label,
         seed=seed,
     )
+    limited_real_train = sample_per_label(real_train_part, limited_real_per_label, seed)
+    limited_attr = select_synthetic_ratio(
+        real_limited=limited_real_train,
+        synthetic_df=attr,
+        synthetic_per_real=synthetic_per_real,
+        seed=seed,
+    )
 
     return {
         "real": Scenario("real", real_train_part, real_val, real_test),
+        "real500": Scenario("real500", limited_real_train, real_val, real_test),
         "basic_synth": Scenario("basic_synth", full_basic, real_val, real_test),
         "attr_synth": Scenario("attr_synth", full_attr, real_val, real_test),
         "real_basic": Scenario(
@@ -291,6 +443,12 @@ def build_scenarios(
         "real_basic_attr_topup": Scenario(
             "real_basic_attr_topup",
             concat_train(real_train_part, basic_attr_topup, seed=seed),
+            real_val,
+            real_test,
+        ),
+        "real500_attr_1to3": Scenario(
+            "real500_attr_1to3",
+            concat_train(limited_real_train, limited_attr, seed=seed),
             real_val,
             real_test,
         ),
@@ -519,6 +677,52 @@ def save_json(path: Path, data: Any) -> None:
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
+def teacher_weights_exist(path: Path | None) -> bool:
+    """True, если по пути лежит сохранённый teacher (есть config.json)."""
+    return path is not None and (path / "config.json").exists()
+
+
+def teacher_cache_meta(args: argparse.Namespace, real_train_part: pd.DataFrame) -> dict[str, Any]:
+    """Параметры, от которых зависят веса teacher. Кладутся рядом с кэшем."""
+    return {
+        "model_name": args.model_name,
+        "seed": args.seed,
+        "val_size": args.val_size,
+        "max_length": args.max_length,
+        "epochs": args.epochs,
+        "batch_size": args.batch_size,
+        "gradient_accumulation_steps": args.gradient_accumulation_steps,
+        "learning_rate": args.learning_rate,
+        "weight_decay": args.weight_decay,
+        "warmup_ratio": args.warmup_ratio,
+        "real_train_path": str(args.real_train_path),
+        "teacher_train_size": int(len(real_train_part)),
+    }
+
+
+def warn_on_teacher_cache_mismatch(
+    path: Path,
+    args: argparse.Namespace,
+    real_train_part: pd.DataFrame,
+) -> None:
+    """Предупредить, если кэшированный teacher обучен на других настройках."""
+    meta_path = path / "teacher_cache_meta.json"
+    if not meta_path.exists():
+        print("[WARN] У кэшированного teacher нет meta — не могу проверить совпадение настроек.")
+        return
+
+    cached = json.loads(meta_path.read_text(encoding="utf-8"))
+    expected = teacher_cache_meta(args, real_train_part)
+    important = ["model_name", "seed", "val_size", "real_train_path", "teacher_train_size"]
+    diffs = [(key, cached.get(key), expected[key]) for key in important if cached.get(key) != expected[key]]
+
+    if diffs:
+        print("[WARN] Кэшированный teacher обучен с ДРУГИМИ настройками:")
+        for key, was, now in diffs:
+            print(f"  - {key}: cached={was!r} current={now!r}")
+        print("  Удалите папку кэша, если это нежелательно (teacher переобучится).")
+
+
 def scenario_summary_rows(scenarios: dict[str, Scenario]) -> list[dict[str, Any]]:
     rows = []
 
@@ -682,8 +886,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model_name", type=str, default=DEFAULT_MODEL)
     parser.add_argument("--real_train_path", type=Path, default=Path("data/train.jsonl"))
     parser.add_argument("--real_test_path", type=Path, default=Path("data/test.jsonl"))
-    parser.add_argument("--basic_path", type=Path, default=Path("data/synthetic_basic_openrouter_v3.json"))
-    parser.add_argument("--attr_path", type=Path, default=Path("data/synthetic_attr_openrouter_v3.json"))
+    parser.add_argument("--basic_path", type=Path, default=Path("data/synthetic_basic_aspect_static5_v2.json"))
+    parser.add_argument(
+        "--attr_path",
+        type=Path,
+        default=Path("data/synthetic_attr_aspect_attr_v2_openrouter.jsonl"),
+    )
     parser.add_argument("--output_dir", type=Path, default=DEFAULT_OUTPUT_DIR)
 
     parser.add_argument(
@@ -706,12 +914,35 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--synthetic_limit_per_label", type=int, default=0)
     parser.add_argument(
+        "--text_only",
+        action="store_true",
+        help="Отключить аспект во входе модели и обучать старый text-only baseline.",
+    )
+    parser.add_argument(
         "--topup_extra_per_label",
         type=int,
         default=200,
         help=(
             "Сколько синтетических примеров на класс добавить сверх балансировки "
             "для сценариев *_topup."
+        ),
+    )
+    parser.add_argument(
+        "--limited_real_per_label",
+        type=int,
+        default=500,
+        help=(
+            "Сколько real train примеров на класс брать для low-resource "
+            "сценариев вроде real500_attr_1to3."
+        ),
+    )
+    parser.add_argument(
+        "--synthetic_per_real",
+        type=int,
+        default=3,
+        help=(
+            "Сколько synthetic примеров брать на один real пример того же класса "
+            "для сценариев вроде real500_attr_1to3."
         ),
     )
     parser.add_argument(
@@ -728,8 +959,10 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help=(
-            "Опциональный путь к уже fine-tuned teacher-модели. Если не указан, "
-            "teacher будет обучен на real train split в памяти без сохранения весов."
+            "Путь-кэш для teacher-модели. Если по пути уже есть веса (config.json) — "
+            "teacher загружается оттуда и НЕ переобучается. Если пути нет — teacher "
+            "обучается на real train split и СОХРАНЯЕТСЯ туда для следующих запусков. "
+            "Если флаг не указан, teacher обучается в памяти без сохранения (старое поведение)."
         ),
     )
     parser.add_argument(
@@ -768,21 +1001,60 @@ def main() -> None:
         print(f"GPU: {torch.cuda.get_device_name(0)}")
     print(f"fp16={fp16} bf16={bf16}")
 
-    real_train = load_dataset(args.real_train_path, "real_train")
-    real_test = load_dataset(args.real_test_path, "real_test")
-    basic = load_dataset(args.basic_path, "basic_v3")
-    attr = load_dataset(args.attr_path, "attr_v3")
+    use_aspect = not args.text_only
+    input_format = "text+aspect" if use_aspect else "text"
+    needs_basic = any(scenario in BASIC_SCENARIOS for scenario in args.scenarios)
+    needs_attr = any(scenario in ATTR_SCENARIOS for scenario in args.scenarios)
+    needs_teacher = args.synthetic_label_source == "teacher" and (needs_basic or needs_attr)
+    print(f"Input format: {input_format}")
+
+    real_train = load_dataset(
+        args.real_train_path,
+        "real_train",
+        use_aspect=use_aspect,
+        require_aspect=use_aspect,
+    )
+    real_test = load_dataset(
+        args.real_test_path,
+        "real_test",
+        use_aspect=use_aspect,
+        require_aspect=use_aspect,
+    )
+    basic = (
+        load_dataset(
+            args.basic_path,
+            "basic_v3",
+            use_aspect=use_aspect,
+            require_aspect=False,
+        )
+        if needs_basic
+        else empty_dataset("basic_v3")
+    )
+    attr = (
+        load_dataset(
+            args.attr_path,
+            "attr_aspect",
+            use_aspect=use_aspect,
+            require_aspect=use_aspect,
+        )
+        if needs_attr
+        else empty_dataset("attr_aspect")
+    )
 
     real_train_part, real_val = split_real_train(real_train, val_size=args.val_size, seed=args.seed)
 
     tokenizer = None
-    if args.synthetic_label_source == "teacher" or not args.dry_run:
+    if needs_teacher or not args.dry_run:
         tokenizer = AutoTokenizer.from_pretrained(args.model_name)
 
     relabeling_summaries = {}
-    if args.synthetic_label_source == "teacher":
-        if args.teacher_model_path is not None:
-            print(f"Loading teacher model from: {args.teacher_model_path}")
+    if args.synthetic_label_source == "teacher" and not (needs_basic or needs_attr):
+        print("[WARN] synthetic_label_source=teacher ignored: selected scenarios do not use synthetic data.")
+
+    if needs_teacher:
+        if teacher_weights_exist(args.teacher_model_path):
+            print(f"Loading cached teacher model from: {args.teacher_model_path}")
+            warn_on_teacher_cache_mismatch(args.teacher_model_path, args, real_train_part)
             teacher_model = AutoModelForSequenceClassification.from_pretrained(args.teacher_model_path)
         else:
             teacher_model = train_teacher_model(
@@ -807,34 +1079,47 @@ def main() -> None:
                 dataloader_num_workers=args.dataloader_num_workers,
             )
 
-        basic, relabeling_summaries["basic_v3"] = relabel_with_teacher(
-            df=basic,
-            dataset_name="basic_v3",
-            model=teacher_model,
-            tokenizer=tokenizer,
-            output_dir=args.output_dir,
-            max_length=args.max_length,
-            eval_batch_size=args.eval_batch_size,
-            seed=args.seed,
-            fp16=fp16,
-            bf16=bf16,
-            dataloader_num_workers=args.dataloader_num_workers,
-            min_confidence=args.relabel_min_confidence,
-        )
-        attr, relabeling_summaries["attr_v3"] = relabel_with_teacher(
-            df=attr,
-            dataset_name="attr_v3",
-            model=teacher_model,
-            tokenizer=tokenizer,
-            output_dir=args.output_dir,
-            max_length=args.max_length,
-            eval_batch_size=args.eval_batch_size,
-            seed=args.seed,
-            fp16=fp16,
-            bf16=bf16,
-            dataloader_num_workers=args.dataloader_num_workers,
-            min_confidence=args.relabel_min_confidence,
-        )
+            if args.teacher_model_path is not None:
+                print(f"Saving teacher model to cache: {args.teacher_model_path}")
+                args.teacher_model_path.mkdir(parents=True, exist_ok=True)
+                teacher_model.save_pretrained(args.teacher_model_path)
+                tokenizer.save_pretrained(args.teacher_model_path)
+                save_json(
+                    args.teacher_model_path / "teacher_cache_meta.json",
+                    teacher_cache_meta(args, real_train_part),
+                )
+
+        if needs_basic:
+            basic, relabeling_summaries["basic_v3"] = relabel_with_teacher(
+                df=basic,
+                dataset_name="basic_v3",
+                model=teacher_model,
+                tokenizer=tokenizer,
+                output_dir=args.output_dir,
+                max_length=args.max_length,
+                eval_batch_size=args.eval_batch_size,
+                seed=args.seed,
+                fp16=fp16,
+                bf16=bf16,
+                dataloader_num_workers=args.dataloader_num_workers,
+                min_confidence=args.relabel_min_confidence,
+            )
+
+        if needs_attr:
+            attr, relabeling_summaries["attr_aspect"] = relabel_with_teacher(
+                df=attr,
+                dataset_name="attr_aspect",
+                model=teacher_model,
+                tokenizer=tokenizer,
+                output_dir=args.output_dir,
+                max_length=args.max_length,
+                eval_batch_size=args.eval_batch_size,
+                seed=args.seed,
+                fp16=fp16,
+                bf16=bf16,
+                dataloader_num_workers=args.dataloader_num_workers,
+                min_confidence=args.relabel_min_confidence,
+            )
         save_json(args.output_dir / "relabeling" / "summary.json", relabeling_summaries)
 
         del teacher_model
@@ -854,6 +1139,8 @@ def main() -> None:
         full_basic=full_basic,
         full_attr=full_attr,
         topup_extra_per_label=args.topup_extra_per_label,
+        limited_real_per_label=args.limited_real_per_label,
+        synthetic_per_real=args.synthetic_per_real,
         seed=args.seed,
     )
 
@@ -868,10 +1155,12 @@ def main() -> None:
     run_config["gpu"] = torch.cuda.get_device_name(0) if cuda_available else None
     run_config["fp16"] = fp16
     run_config["bf16"] = bf16
+    run_config["input_format"] = input_format
     save_json(args.output_dir / "run_config.json", run_config)
 
     scenario_summary_df = pd.DataFrame(scenario_summary_rows(scenarios))
-    scenario_summary_df.to_csv(
+    selected_scenario_summary_df = scenario_summary_df[scenario_summary_df["scenario"].isin(args.scenarios)]
+    selected_scenario_summary_df.to_csv(
         args.output_dir / "scenario_summary.csv",
         index=False,
         encoding="utf-8-sig",
@@ -879,7 +1168,7 @@ def main() -> None:
 
     if args.dry_run:
         print("\nScenario summary:")
-        print(scenario_summary_df[scenario_summary_df["scenario"].isin(args.scenarios)])
+        print(selected_scenario_summary_df)
         print(f"\nSaved: {args.output_dir / 'scenario_summary.csv'}")
         return
 

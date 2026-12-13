@@ -1,0 +1,2 @@
+﻿scenario,model_name,train_size,validation_size,test_size,train_label_counts,val_accuracy,val_macro_f1,val_weighted_f1,val_macro_precision,val_macro_recall,test_accuracy,test_macro_f1,test_weighted_f1,test_macro_precision,test_macro_recall
+attr_synth,ai-forever/ruRoberta-large,4488,728,1341,"{""neutral"": 1063, ""positive"": 1864, ""negative"": 1561}",0.7774725274725275,0.7746368120945478,0.776413896536432,0.7696967082385546,0.8082241198679555,0.7352721849366145,0.7315445591539681,0.734809312874886,0.7242700549787164,0.756206376005351

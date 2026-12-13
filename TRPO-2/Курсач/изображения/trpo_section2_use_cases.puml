@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #475569
+  ArrowColor #334155
+}
+skinparam actor {
+  BorderColor #334155
+  BackgroundColor #FFFFFF
+}
+
+actor "Студент" as Student
+actor "Преподаватель" as Teacher
+actor "Сотрудник\nдеканата" as Dean
+actor "Администратор" as Admin
+
+rectangle "Система контроля посещаемости" {
+  usecase "Просмотреть свою\nпосещаемость" as UCMyAttendance
+  usecase "Подтвердить\nприсутствие" as UCConfirm
+
+  usecase "Открыть занятие" as UCOpenLesson
+  usecase "Заполнить журнал\nпосещаемости" as UCFillJournal
+  usecase "Исправить отметку\nс причиной" as UCCorrect
+  usecase "Создать код\nзанятия" as UCCode
+
+  usecase "Сформировать\nотчет" as UCReport
+  usecase "Просмотреть журнал\nизменений" as UCAudit
+
+  usecase "Управлять\nпользователями" as UCUsers
+  usecase "Управлять\nсправочниками" as UCDirectories
+}
+
+Student --> UCMyAttendance
+Student --> UCConfirm
+
+Teacher --> UCOpenLesson
+Teacher --> UCFillJournal
+Teacher --> UCCorrect
+Teacher --> UCCode
+Teacher --> UCReport
+
+Dean --> UCReport
+Dean --> UCAudit
+
+Admin --> UCUsers
+Admin --> UCDirectories
+Admin --> UCAudit
+@enduml

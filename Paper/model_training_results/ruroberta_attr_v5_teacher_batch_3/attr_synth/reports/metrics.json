@@ -1,0 +1,18 @@
+{
+  "scenario": "attr_synth",
+  "model_name": "ai-forever/ruRoberta-large",
+  "train_size": 3740,
+  "validation_size": 728,
+  "test_size": 1341,
+  "train_label_counts": "{\"neutral\": 1353, \"positive\": 1375, \"negative\": 1012}",
+  "val_accuracy": 0.6840659340659341,
+  "val_macro_f1": 0.6671060333371425,
+  "val_weighted_f1": 0.6796641296911677,
+  "val_macro_precision": 0.6751956138917633,
+  "val_macro_recall": 0.6676685313671614,
+  "test_accuracy": 0.6472781506338553,
+  "test_macro_f1": 0.6136857905643298,
+  "test_weighted_f1": 0.6397894439968684,
+  "test_macro_precision": 0.6272059421172901,
+  "test_macro_recall": 0.6118086883676951
+}

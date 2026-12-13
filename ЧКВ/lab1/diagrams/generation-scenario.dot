@@ -1,0 +1,52 @@
+digraph GenerationScenario {
+  graph [
+    rankdir=TB,
+    bgcolor="transparent",
+    pad=0.08,
+    nodesep=0.32,
+    ranksep=0.34,
+    splines=ortho
+  ];
+
+  node [
+    shape=box,
+    fontname="Liberation Serif",
+    fontsize=12,
+    color="#202020",
+    penwidth=1.0,
+    margin="0.12,0.08",
+    width=2.35,
+    height=0.48
+  ];
+
+  edge [
+    fontname="Liberation Serif",
+    fontsize=11,
+    color="#202020",
+    penwidth=0.9,
+    arrowsize=0.7
+  ];
+
+  start [label="Начало", shape=box, style="rounded", fontname="Liberation Serif Italic"];
+  params [label="Создать или выбрать набор\nпараметров генерации"];
+  configure [label="Задать классы, темы, стили,\nобъекты и примеры"];
+  preview [label="Система показывает варианты\nсформированного промпта"];
+  correct [label="Параметры подходят?", shape=diamond, width=2.25, height=0.85, margin=0.04];
+  edit [label="Изменить параметры"];
+  count [label="Указать количество примеров\nи запустить генерацию"];
+  generate [label="Система генерирует тексты\nи проверяет обязательные поля"];
+  valid [label="Ответ корректен?", shape=diamond, width=2.25, height=0.85, margin=0.04];
+  retry [label="Повторить запрос или\nскорректировать параметры"];
+  draft [label="Добавить валидные строки\nв черновик синтетического набора"];
+  finish [label="Конец", shape=box, style="rounded", fontname="Liberation Serif Italic"];
+
+  start -> params -> configure -> preview -> correct;
+  correct -> count [label=" Да"];
+  correct -> edit [label=" Нет"];
+  edit -> configure;
+  count -> generate -> valid;
+  valid -> draft [label=" Да"];
+  valid -> retry [label=" Нет"];
+  retry -> generate;
+  draft -> finish;
+}

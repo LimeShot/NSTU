@@ -1,0 +1,52 @@
+digraph ImportScenario {
+  graph [
+    rankdir=TB,
+    bgcolor="transparent",
+    pad=0.08,
+    nodesep=0.32,
+    ranksep=0.34,
+    splines=ortho
+  ];
+
+  node [
+    shape=box,
+    fontname="Liberation Serif",
+    fontsize=12,
+    color="#202020",
+    penwidth=1.0,
+    margin="0.12,0.08",
+    width=2.25,
+    height=0.48
+  ];
+
+  edge [
+    fontname="Liberation Serif",
+    fontsize=11,
+    color="#202020",
+    penwidth=0.9,
+    arrowsize=0.7
+  ];
+
+  start [label="Начало", shape=box, style="rounded", fontname="Liberation Serif Italic"];
+  open [label="Создать или открыть проект"];
+  file [label="Выбрать файл датасета"];
+  format [label="Формат поддерживается?", shape=diamond, width=2.25, height=0.85, margin=0.04];
+  error [label="Система сообщает об ошибке\nи предлагает выбрать другой файл"];
+  map [label="Сопоставить колонки файла\nс полями системы"];
+  preview [label="Система показывает\nпредварительный просмотр"];
+  correct [label="Данные распознаны\nкорректно?", shape=diamond, width=2.25, height=0.85, margin=0.04];
+  fix [label="Исправить сопоставление\nили настройки импорта"];
+  confirm [label="Подтвердить импорт"];
+  result [label="Система добавляет данные\nи показывает статистику"];
+  finish [label="Конец", shape=box, style="rounded", fontname="Liberation Serif Italic"];
+
+  start -> open -> file -> format;
+  format -> map [label=" Да"];
+  format -> error [label=" Нет"];
+  error -> file;
+  map -> preview -> correct;
+  correct -> confirm [label=" Да"];
+  correct -> fix [label=" Нет"];
+  fix -> preview;
+  confirm -> result -> finish;
+}

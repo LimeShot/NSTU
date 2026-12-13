@@ -9,7 +9,7 @@ from typing import Any
 
 import pandas as pd
 
-from generating.config import ATTRIBUTES
+from generating.config import ATTRIBUTES, SUBTOPICS
 
 
 LABELS = {"positive", "neutral", "negative"}
@@ -22,6 +22,7 @@ LABEL_MAP = {
     "2": "negative",
 }
 ATTR_COLUMNS = [
+    "subtopic",
     "platform",
     "age_demographic",
     "region_context",
@@ -30,6 +31,7 @@ ATTR_COLUMNS = [
 ]
 META_COLUMNS = [
     "generation_mode",
+    "prompt_version",
     "generator_provider",
     "generator_model",
 ]
@@ -299,7 +301,10 @@ def build_checks(name: str, df: pd.DataFrame, expected_mode: str | None) -> list
 
     if expected_mode == "attr":
         for column in ATTR_COLUMNS:
-            allowed = set(ATTRIBUTES[column])
+            if column == "subtopic":
+                allowed = set(SUBTOPICS)
+            else:
+                allowed = set(ATTRIBUTES[column])
             values = set(df[column].dropna())
             missing_count = int(df[column].isna().sum())
             unexpected = sorted(values - allowed)

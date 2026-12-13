@@ -1,6 +1,7 @@
 import argparse
 import json
 import random
+import re
 import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
@@ -12,18 +13,96 @@ from pydantic import BaseModel, Field, ValidationError
 from tqdm import tqdm
 
 from clients import get_client
-from config import ATTRIBUTES, GenerationConfig
+from config import (
+    ATTRIBUTES,
+    DEFAULT_AGE_WEIGHTS,
+    DEFAULT_FORMALITY_WEIGHTS,
+    DEFAULT_PLATFORM_WEIGHTS,
+    DEFAULT_REGION_WEIGHTS,
+    MENTION_STYLE_WEIGHTS,
+    NEWS_AGE_WEIGHTS,
+    NEWS_FORMALITY_WEIGHTS,
+    NEWS_PLATFORM_WEIGHTS,
+    NEWS_REGION_WEIGHTS,
+    NEWS_SUBTOPICS,
+    SUBTOPICS,
+    GenerationConfig,
+    prompt_version_for_mode,
+)
 from prompts import build_attribute_prompt, build_basic_prompt
 
 
 _THREAD_LOCAL = threading.local()
 
+LABEL_MAP = {
+    0: "neutral",
+    1: "positive",
+    2: "negative",
+    "0": "neutral",
+    "1": "positive",
+    "2": "negative",
+}
+
+NEWS_TEXT_RE = re.compile(
+    r"(?i)("
+    r"по словам|стало известно|сообщил|сообщила|заявил|заявила|"
+    r"президент|правительств|госдум|депутат|министр|ведомств|"
+    r"суд|расследован|закон|санкц|выбор|партия|"
+    r"росси[ияй]|украин|москв[аеы]|кремл|фсб|мид|мвд|майдан|"
+    r"чемпионат|сборн|форвард|клуб|лига"
+    r")"
+)
+
+SUBTOPIC_TEXT_PATTERNS = {
+    "использование сервиса или приложения": r"(?i)(сервис|прилож|сайт|аккаунт|личный кабинет|логин|оператор|тариф)",
+    "общение с человеком или поддержкой": r"(?i)(позвони|звон|трубк|ответ|поддержк|написал|сказал|спросил)",
+    "городское событие или мероприятие": r"(?i)(концерт|выставк|ярмарк|фестивал|мероприят|церемони|город)",
+    "бытовая ситуация": r"(?i)(дом|утр|вечер|кухн|сосед|двор|урок|боле|спать)",
+    "покупка или доставка": r"(?i)(купил|купила|покупк|доставк|товар|магазин|скидк|касс|заказ)",
+    "учеба или работа": r"(?i)(работ|учеб|универ|школ|урок|пара|офис|коллег|началь)",
+    "новость или заявление организации": r"(?i)(сообщил|заявил|организац|компан|ведомств|пресс-служб)",
+    "поездка или дорога": r"(?i)(дорог|поезд|рейс|автобус|такси|метро|уезж|приех|часов|пробк)",
+    "просмотр фильма, спектакля или другого медиа": r"(?i)(фильм|сериал|спектакл|театр|книг|журнал|телек|шоу|акт[её]р)",
+    "изменение расписания, правил или условий": r"(?i)(расписан|правил|услови|порядок|изменен|перенес|отмен)",
+    "техническая ошибка или сбой": r"(?i)(ошибк|сбой|сломал|завис|глюч|не работает|лаг|баг)",
+    "вопрос о выборе услуги или товара": r"(?i)(какой|какую|выбрать|посовет|тариф|услови|товар|услуг)",
+    "наблюдение за ситуацией в городе": r"(?i)(город|улиц|двор|метро|народ|вокзал|площад|пробк)",
+    "пересказ чужой публикации или разговора": r"(?i)(пишут|сказал|рассказал|по словам|публикац|пост|материал)",
+    "политическая новость или заявление чиновника": r"(?i)(президент|министр|чиновник|правительств|кремл|заявил|полит)",
+    "обсуждение закона, правил или госрешения": r"(?i)(закон|правил|решени|госдум|порядок|запрет|штраф)",
+    "выборы, партия или публичная политика": r"(?i)(выбор|партия|депутат|голосован|кампан|митинг)",
+    "международная новость или санкции": r"(?i)(санкц|международ|европ|сша|украин|страны|зарубеж)",
+    "новость о работе ведомства или госорганизации": r"(?i)(ведомств|фсб|мвд|мид|министерств|служб|госорган)",
+    "судебное решение или расследование": r"(?i)(суд|дело|расследован|приговор|иск|адвокат|обвин)",
+    "экономическая новость, цены или бюджет": r"(?i)(эконом|цен|бюджет|рубл|банк|налог|доход|расход)",
+    "общественная реакция на резонансную новость": r"(?i)(реакц|обсужд|скандал|резонанс|пишут|обществен|коммент)",
+}
+
+SUBTOPIC_TEXT_RE = {
+    subtopic: re.compile(pattern)
+    for subtopic, pattern in SUBTOPIC_TEXT_PATTERNS.items()
+}
+
+
+class GeneratedAspect(BaseModel):
+    text: str
+    ner: str
+
 
 class GeneratedItem(BaseModel):
     text: str = Field(min_length=10)
     label: str
+    aspect_sentiment: str | None = None
+    overall_sentiment: str | None = None
+    source: str | None = None
+    aspect: GeneratedAspect | None = None
 
+    prompt_version: str | None = None
+    subtopic: str | None = None
     platform: str | None = None
+    target_aspect: str | None = None
+    aspect_ner: str | None = None
+    context_dependency: str | None = None
     age_demographic: str | None = None
     region_context: str | None = None
     formality: str | None = None
@@ -53,7 +132,21 @@ def extract_json(raw_text: str) -> dict[str, Any]:
     return json.loads(text[start : end + 1])
 
 
-def validate_batch(raw_text: str, expected_label: str) -> list[dict[str, Any]]:
+def normalize_for_match(text: str) -> str:
+    return " ".join(text.lower().replace("ё", "е").split())
+
+
+def has_explicit_aspect_mention(text: str, aspect_text: str) -> bool:
+    return normalize_for_match(aspect_text) in normalize_for_match(text)
+
+
+def validate_batch(
+    raw_text: str,
+    expected_label: str,
+    require_aspect: bool = False,
+    expected_aspect_ner: str | None = None,
+    expected_overall_sentiment: str | None = None,
+) -> list[dict[str, Any]]:
     parsed = extract_json(raw_text)
     batch = GeneratedBatch.model_validate(parsed)
 
@@ -70,16 +163,301 @@ def validate_batch(raw_text: str, expected_label: str) -> list[dict[str, Any]]:
         if len(data["text"].split()) < 5:
             continue
 
+        if require_aspect:
+            aspect = data.get("aspect")
+            if not isinstance(aspect, dict):
+                continue
+
+            aspect_text = str(aspect.get("text", "")).strip()
+            aspect_ner = str(aspect.get("ner", "")).strip()
+            if not aspect_text or aspect_ner not in {"PER", "ORG"}:
+                continue
+
+            if expected_aspect_ner is not None and aspect_ner != expected_aspect_ner:
+                continue
+
+            if not has_explicit_aspect_mention(data["text"], aspect_text):
+                continue
+
+            if expected_overall_sentiment is not None:
+                overall_sentiment = (
+                    str(data.get("overall_sentiment", "")).strip().lower()
+                )
+                if overall_sentiment not in {"positive", "neutral", "negative"}:
+                    continue
+
+                if overall_sentiment != expected_overall_sentiment:
+                    continue
+
+                data["overall_sentiment"] = overall_sentiment
+
+            data["aspect"] = {
+                "text": aspect_text,
+                "ner": aspect_ner,
+            }
+            data["aspect_sentiment"] = expected_label
+            data["target_aspect"] = aspect_text
+            data["aspect_ner"] = aspect_ner
+
         result.append(data)
 
     return result
 
 
+def weighted_choice(weights_by_value: dict[str, float]) -> str:
+    values = list(weights_by_value)
+    weights = [weights_by_value[value] for value in values]
+    return random.choices(values, weights=weights, k=1)[0]
+
+
 def sample_attributes() -> dict[str, str]:
-    return {
-        key: random.choice(values)
-        for key, values in ATTRIBUTES.items()
+    subtopic = random.choice(SUBTOPICS)
+    is_news = subtopic in NEWS_SUBTOPICS
+    source = weighted_choice(
+        NEWS_PLATFORM_WEIGHTS if is_news else DEFAULT_PLATFORM_WEIGHTS
+    )
+
+    attributes = {
+        "subtopic": subtopic,
+        "platform": source,
+        "source": source,
+        "aspect_ner": random.choice(ATTRIBUTES["aspect_ner"]),
+        "overall_sentiment": random.choice(ATTRIBUTES["overall_sentiment"]),
+        "context_dependency": random.choice(ATTRIBUTES["context_dependency"]),
+        "age_demographic": weighted_choice(
+            NEWS_AGE_WEIGHTS if is_news else DEFAULT_AGE_WEIGHTS
+        ),
+        "region_context": weighted_choice(
+            NEWS_REGION_WEIGHTS if is_news else DEFAULT_REGION_WEIGHTS
+        ),
+        "formality": weighted_choice(
+            NEWS_FORMALITY_WEIGHTS if is_news else DEFAULT_FORMALITY_WEIGHTS
+        ),
     }
+
+    mention_styles = ATTRIBUTES["mention_style"]
+    attributes["mention_style"] = random.choices(
+        mention_styles,
+        weights=[MENTION_STYLE_WEIGHTS[value] for value in mention_styles],
+        k=1,
+    )[0]
+    return attributes
+
+
+def resolve_existing_path(path: str | None) -> Path | None:
+    if path is None:
+        return None
+
+    raw_path = Path(path)
+    if raw_path.exists():
+        return raw_path
+
+    for parent in [Path.cwd(), *Path.cwd().parents]:
+        candidate = parent / raw_path
+        if candidate.exists():
+            return candidate
+
+    return raw_path
+
+
+def extract_context_text(context: Any) -> str:
+    if isinstance(context, dict):
+        return str(context.get("text", ""))
+
+    return ""
+
+
+def is_news_like_text(text: str) -> bool:
+    return bool(NEWS_TEXT_RE.search(text))
+
+
+def load_few_shot_bank(path: Path | None) -> dict[str, list[dict[str, str]]]:
+    if path is None:
+        return {}
+
+    if not path.exists():
+        print(f"[WARN] Few-shot файл не найден: {path}. Использую встроенные примеры.")
+        return {}
+
+    bank: dict[str, list[dict[str, str]]] = {
+        "positive": [],
+        "neutral": [],
+        "negative": [],
+    }
+
+    with path.open("r", encoding="utf-8") as file:
+        for line in file:
+            line = line.strip()
+            if not line:
+                continue
+
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+
+            text = row.get("text") or extract_context_text(row.get("context"))
+            label = LABEL_MAP.get(row.get("label"), str(row.get("label")))
+            if label not in bank or not isinstance(text, str):
+                continue
+
+            text = " ".join(text.split())
+            word_count = len(text.split())
+            if not 5 <= word_count <= 45:
+                continue
+
+            aspect = row.get("aspect") if isinstance(row.get("aspect"), dict) else {}
+            bank[label].append(
+                {
+                    "text": text,
+                    "source": str(row.get("source", "")),
+                    "aspect": str(aspect.get("text", "")),
+                    "ner": str(aspect.get("ner", "")),
+                    "news_like": "1" if is_news_like_text(text) else "0",
+                }
+            )
+
+    total = sum(len(items) for items in bank.values())
+    if total:
+        print(
+            "Few-shot примеры загружены из реального train: "
+            + ", ".join(f"{label}={len(items)}" for label, items in bank.items())
+        )
+    else:
+        print(f"[WARN] В few-shot файле нет подходящих примеров: {path}")
+
+    return bank
+
+
+def few_shot_score(example: dict[str, str], attributes: dict[str, str]) -> float:
+    score = 1.0
+    source = example.get("source", "")
+    ner = example.get("ner", "")
+    platform = attributes.get("platform", "")
+    subtopic = attributes.get("subtopic", "")
+    mention_style = attributes.get("mention_style", "")
+    news_like = example.get("news_like") == "1"
+    target_is_news = subtopic in NEWS_SUBTOPICS
+    subtopic_re = SUBTOPIC_TEXT_RE.get(subtopic)
+    if subtopic_re and subtopic_re.search(example.get("text", "")):
+        score += 3.0
+
+    if platform == source and source in {"twitter", "lj", "lenta"}:
+        score += 3.0
+
+    if target_is_news:
+        if source == "lenta":
+            score += 4.0
+        if news_like:
+            score += 4.0
+        if ner == "ORG":
+            score += 1.0
+    else:
+        if news_like:
+            score *= 0.25
+        if source == "lenta" and platform != "lenta":
+            score *= 0.5
+
+    if "организации" in mention_style and ner == "ORG":
+        score += 2.0
+    elif mention_style == "без упоминаний" and ner == "PER":
+        score += 0.5
+
+    return score
+
+
+def weighted_sample_without_replacement(
+    examples: list[dict[str, str]],
+    weights: list[float],
+    k: int,
+) -> list[dict[str, str]]:
+    pool = list(zip(examples, weights, strict=True))
+    selected = []
+
+    for _ in range(min(k, len(pool))):
+        index = random.choices(
+            range(len(pool)),
+            weights=[weight for _, weight in pool],
+            k=1,
+        )[0]
+        example, _ = pool.pop(index)
+        selected.append(example)
+
+    return selected
+
+
+def select_few_shot_examples(
+    sentiment: str,
+    attributes: dict[str, str],
+    few_shot_bank: dict[str, list[dict[str, str]]],
+    count: int,
+    include_metadata: bool = False,
+) -> list[str] | None:
+    examples = few_shot_bank.get(sentiment, [])
+    if not examples:
+        return None
+
+    subtopic = attributes.get("subtopic", "")
+    target_is_news = subtopic in NEWS_SUBTOPICS
+    if target_is_news:
+        preferred_examples = [
+            example
+            for example in examples
+            if example.get("news_like") == "1" or example.get("source") == "lenta"
+        ]
+    else:
+        preferred_examples = [
+            example
+            for example in examples
+            if example.get("news_like") != "1" and example.get("source") != "lenta"
+        ]
+
+    if len(preferred_examples) >= count:
+        examples = preferred_examples
+
+    subtopic_re = SUBTOPIC_TEXT_RE.get(subtopic)
+    if subtopic_re is not None:
+        matched_examples = [
+            example
+            for example in examples
+            if subtopic_re.search(example.get("text", ""))
+        ]
+        if len(matched_examples) >= count:
+            examples = matched_examples
+
+    target_source = attributes.get("source") or attributes.get("platform")
+    if target_source:
+        source_matched_examples = [
+            example
+            for example in examples
+            if example.get("source") == target_source
+        ]
+        if len(source_matched_examples) >= count:
+            examples = source_matched_examples
+
+    target_ner = attributes.get("aspect_ner")
+    if target_ner:
+        ner_matched_examples = [
+            example
+            for example in examples
+            if example.get("ner") == target_ner
+        ]
+        if len(ner_matched_examples) >= count:
+            examples = ner_matched_examples
+
+    weights = [few_shot_score(example, attributes) for example in examples]
+    selected = weighted_sample_without_replacement(examples, weights, k=count)
+    if not attributes and not include_metadata:
+        return [example["text"] for example in selected]
+
+    return [
+        (
+            f"[source={example.get('source', '')}; "
+            f"aspect={example.get('aspect', '')}; "
+            f"ner={example.get('ner', '')}] {example['text']}"
+        )
+        for example in selected
+    ]
 
 
 def save_jsonl(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -227,6 +605,8 @@ def build_prompt(
     mode: str,
     sentiment: str,
     batch_size: int,
+    few_shot_bank: dict[str, list[dict[str, str]]],
+    few_shot_count: int,
 ) -> tuple[str, dict[str, str]]:
     if mode == "basic":
         return build_basic_prompt(
@@ -236,10 +616,17 @@ def build_prompt(
 
     if mode == "attr":
         attributes = sample_attributes()
+        examples = select_few_shot_examples(
+            sentiment=sentiment,
+            attributes=attributes,
+            few_shot_bank=few_shot_bank,
+            count=few_shot_count,
+        )
         return build_attribute_prompt(
             sentiment=sentiment,
             attributes=attributes,
             batch_size=batch_size,
+            few_shot_examples=examples,
         ), attributes
 
     raise ValueError("mode должен быть basic или attr")
@@ -251,11 +638,14 @@ def generate_batch(
     model: str,
     sentiment: str,
     batch_size: int,
+    few_shot_bank: dict[str, list[dict[str, str]]],
 ) -> list[dict[str, Any]]:
     prompt, attributes = build_prompt(
         mode=mode,
         sentiment=sentiment,
         batch_size=batch_size,
+        few_shot_bank=few_shot_bank,
+        few_shot_count=config.few_shot_examples_per_prompt,
     )
     rows = []
 
@@ -298,7 +688,17 @@ def generate_batch(
                 print("\n[DEBUG] Сырой ответ модели:")
                 print(shorten_debug_text(raw))
 
-            rows = validate_batch(raw, expected_label=sentiment)
+            rows = validate_batch(
+                raw,
+                expected_label=sentiment,
+                require_aspect=mode in {"basic", "attr"},
+                expected_aspect_ner=attributes.get("aspect_ner")
+                if mode == "attr"
+                else None,
+                expected_overall_sentiment=attributes.get("overall_sentiment")
+                if mode == "attr"
+                else None,
+            )
 
             if config.debug:
                 print(f"\n[DEBUG] Валидных строк после парсинга: {len(rows)}")
@@ -323,12 +723,19 @@ def generate_batch(
 
     for row in rows:
         row["generation_mode"] = mode
+        row["prompt_version"] = prompt_version_for_mode(mode)
         row["generator_provider"] = config.provider
         row["generator_model"] = model
 
         if mode == "attr":
+            row["source"] = attributes["source"]
+
             for key, value in attributes.items():
-                row.setdefault(key, value)
+                row[key] = value
+
+            aspect = row.get("aspect") if isinstance(row.get("aspect"), dict) else {}
+            row["target_aspect"] = str(aspect.get("text", ""))
+            row["aspect_ner"] = str(aspect.get("ner", ""))
 
     return rows
 
@@ -343,6 +750,7 @@ def generate_dataset(
         if config.provider == "openrouter"
         else config.ollama_model
     )
+    few_shot_bank = load_few_shot_bank(resolve_existing_path(config.few_shot_path))
 
     existing_rows = load_existing_rows(output_path)
     existing_counts = count_rows_by_label(existing_rows, config.sentiments)
@@ -406,6 +814,7 @@ def generate_dataset(
                         model,
                         sentiment,
                         current_batch_size,
+                        few_shot_bank,
                     )
                     pending[future] = current_batch_size
                     requested_in_flight += current_batch_size
@@ -550,6 +959,18 @@ def main() -> None:
         action="store_true",
         help="Удалить существующий output-файл и начать генерацию заново.",
     )
+    parser.add_argument(
+        "--few-shot-path",
+        type=str,
+        default=default_config.few_shot_path,
+        help="JSONL с реальными few-shot примерами. Если не найден, используются встроенные примеры.",
+    )
+    parser.add_argument(
+        "--few-shot-examples-per-prompt",
+        type=int,
+        default=default_config.few_shot_examples_per_prompt,
+        help="Сколько few-shot примеров подставлять в один промпт.",
+    )
 
     args = parser.parse_args()
 
@@ -566,11 +987,17 @@ def main() -> None:
         workers=max(1, args.workers),
         request_pause=max(0.0, args.request_pause),
         disable_ollama_thinking=args.disable_ollama_thinking,
+        few_shot_path=args.few_shot_path,
+        few_shot_examples_per_prompt=max(0, args.few_shot_examples_per_prompt),
     )
 
     output_name = args.output
     if output_name is None:
-        output_name = f"synthetic_{args.mode}_{args.provider}.jsonl"
+        output_name = (
+            f"synthetic_{args.mode}_"
+            f"{prompt_version_for_mode(args.mode)}_"
+            f"{args.provider}.jsonl"
+        )
 
     output_path = Path(config.output_dir) / output_name
 

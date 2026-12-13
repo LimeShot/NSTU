@@ -1,0 +1,3 @@
+﻿scenario,train_size,validation_size,test_size,train_label_counts
+basic_synth,4366,728,1341,"{""neutral"": 1144, ""positive"": 1812, ""negative"": 1410}"
+real_basic,8485,728,1341,"{""neutral"": 3015, ""positive"": 3236, ""negative"": 2234}"

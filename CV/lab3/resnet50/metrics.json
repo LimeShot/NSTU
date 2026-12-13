@@ -1,0 +1,243 @@
+{
+  "dataset": "Aquarium Combined v2 raw-1024",
+  "class_ids": {
+    "fish": 1,
+    "jellyfish": 2,
+    "penguin": 3,
+    "puffin": 4,
+    "shark": 5,
+    "starfish": 6,
+    "stingray": 7
+  },
+  "model": "fasterrcnn_resnet50_fpn_v2",
+  "min_size": 320,
+  "max_size": 640,
+  "splits": {
+    "train": {
+      "images": 448,
+      "boxes": 3324,
+      "skipped_boxes": 0,
+      "per_class": {
+        "fish": 1961,
+        "jellyfish": 385,
+        "penguin": 330,
+        "puffin": 175,
+        "shark": 259,
+        "starfish": 78,
+        "stingray": 136
+      }
+    },
+    "valid": {
+      "images": 127,
+      "boxes": 909,
+      "skipped_boxes": 0,
+      "per_class": {
+        "fish": 459,
+        "jellyfish": 155,
+        "penguin": 104,
+        "puffin": 74,
+        "shark": 57,
+        "starfish": 27,
+        "stingray": 33
+      }
+    },
+    "test": {
+      "images": 63,
+      "boxes": 582,
+      "skipped_boxes": 2,
+      "per_class": {
+        "fish": 249,
+        "jellyfish": 154,
+        "penguin": 82,
+        "puffin": 35,
+        "shark": 36,
+        "starfish": 11,
+        "stingray": 15
+      }
+    }
+  },
+  "opencv_image": "IMG_2463_jpeg_jpg.rf.da774058e67ba22ec38a84ac948b4014.jpg",
+  "seed": 42,
+  "device": "cuda",
+  "epochs": 10,
+  "batch_size": 4,
+  "lr": 0.005,
+  "momentum": 0.9,
+  "steps": 1120,
+  "score_threshold": 0.5,
+  "iou_threshold": 0.5,
+  "min_score": 0.01,
+  "best_epoch": 7,
+  "best_valid_map50": 0.6188730237979472,
+  "test": {
+    "map50": 0.6574168739129636,
+    "precision": 0.5371120107962213,
+    "recall": 0.6838487972508591,
+    "f1": 0.6016628873771731,
+    "tp": 398,
+    "fp": 343,
+    "fn": 184,
+    "per_class": {
+      "fish": {
+        "ap50": 0.5304241698996709,
+        "targets": 249,
+        "tp": 160,
+        "fp": 196,
+        "fn": 89
+      },
+      "jellyfish": {
+        "ap50": 0.7967455822051451,
+        "targets": 154,
+        "tp": 119,
+        "fp": 47,
+        "fn": 35
+      },
+      "penguin": {
+        "ap50": 0.5857387373338747,
+        "targets": 82,
+        "tp": 58,
+        "fp": 67,
+        "fn": 24
+      },
+      "puffin": {
+        "ap50": 0.4290938570206366,
+        "targets": 35,
+        "tp": 15,
+        "fp": 13,
+        "fn": 20
+      },
+      "shark": {
+        "ap50": 0.7487782848481997,
+        "targets": 36,
+        "tp": 27,
+        "fp": 14,
+        "fn": 9
+      },
+      "starfish": {
+        "ap50": 0.7155982547407282,
+        "targets": 11,
+        "tp": 9,
+        "fp": 5,
+        "fn": 2
+      },
+      "stingray": {
+        "ap50": 0.795539231342489,
+        "targets": 15,
+        "tp": 10,
+        "fp": 1,
+        "fn": 5
+      }
+    }
+  },
+  "loss_history": [
+    {
+      "epoch": 1,
+      "loss_classifier": 0.418515207378992,
+      "loss_box_reg": 0.35147784158055273,
+      "loss_objectness": 0.13792641253011034,
+      "loss_rpn_box_reg": 0.07006200422516226,
+      "total": 0.9779814654695136,
+      "valid_map50": 0.30822660787813916,
+      "lr": 0.005
+    },
+    {
+      "epoch": 2,
+      "loss_classifier": 0.2703070576036615,
+      "loss_box_reg": 0.24217948304223164,
+      "loss_objectness": 0.1033968792097377,
+      "loss_rpn_box_reg": 0.06340347078938587,
+      "total": 0.6792868869379163,
+      "valid_map50": 0.4488327451574354,
+      "lr": 0.005
+    },
+    {
+      "epoch": 3,
+      "loss_classifier": 0.21283387585676142,
+      "loss_box_reg": 0.21325872013611452,
+      "loss_objectness": 0.09198906654325713,
+      "loss_rpn_box_reg": 0.06071034050650529,
+      "total": 0.578792007373912,
+      "valid_map50": 0.5301100047766246,
+      "lr": 0.005
+    },
+    {
+      "epoch": 4,
+      "loss_classifier": 0.17595023242756724,
+      "loss_box_reg": 0.19472227228938468,
+      "loss_objectness": 0.08547827406852905,
+      "loss_rpn_box_reg": 0.05986497711065957,
+      "total": 0.5160157568752766,
+      "valid_map50": 0.5659495667316373,
+      "lr": 0.005
+    },
+    {
+      "epoch": 5,
+      "loss_classifier": 0.1489686656610242,
+      "loss_box_reg": 0.18085683356704457,
+      "loss_objectness": 0.07993309243050005,
+      "loss_rpn_box_reg": 0.056872035259272834,
+      "total": 0.46663062766726526,
+      "valid_map50": 0.5870057627605257,
+      "lr": 0.005
+    },
+    {
+      "epoch": 6,
+      "loss_classifier": 0.13207863324454852,
+      "loss_box_reg": 0.16966223024896213,
+      "loss_objectness": 0.07806340159316148,
+      "loss_rpn_box_reg": 0.05536864067627383,
+      "total": 0.4351729050810848,
+      "valid_map50": 0.5906147383377921,
+      "lr": 0.005
+    },
+    {
+      "epoch": 7,
+      "loss_classifier": 0.10688670338796717,
+      "loss_box_reg": 0.1457679584356291,
+      "loss_objectness": 0.07271293269669903,
+      "loss_rpn_box_reg": 0.05364993295370368,
+      "total": 0.37901752329032334,
+      "valid_map50": 0.6188730237979472,
+      "lr": 0.0015
+    },
+    {
+      "epoch": 8,
+      "loss_classifier": 0.09826319411929164,
+      "loss_box_reg": 0.13861958507914096,
+      "loss_objectness": 0.07012060196471534,
+      "loss_rpn_box_reg": 0.05325300303645365,
+      "total": 0.3602563829959503,
+      "valid_map50": 0.6088832929785507,
+      "lr": 0.0015
+    },
+    {
+      "epoch": 9,
+      "loss_classifier": 0.09203393092112881,
+      "loss_box_reg": 0.13210759375111333,
+      "loss_objectness": 0.06908432718565953,
+      "loss_rpn_box_reg": 0.05283299161445549,
+      "total": 0.3460588436573744,
+      "valid_map50": 0.61383738332204,
+      "lr": 0.00045
+    },
+    {
+      "epoch": 10,
+      "loss_classifier": 0.08965076753936176,
+      "loss_box_reg": 0.12943602501348192,
+      "loss_objectness": 0.06674312262995434,
+      "loss_rpn_box_reg": 0.052720951003201275,
+      "total": 0.3385508677123913,
+      "valid_map50": 0.6158849881356975,
+      "lr": 0.00045
+    }
+  ],
+  "total_parameters": 43286903,
+  "trainable_parameters": 16432439,
+  "versions": {
+    "python": "3.12.13",
+    "torch": "2.7.1+cu128",
+    "torchvision": "0.22.1+cu128",
+    "opencv": "4.13.0",
+    "numpy": "2.1.3"
+  }
+}
