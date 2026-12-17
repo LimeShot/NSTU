@@ -1,0 +1,17 @@
+{
+  "features": "504088acd0c08ac76a6def9c8075408a5d7084d4c0a0cc95a2f68ecc423e6b79",
+  "torch": "2.12.0+cu130",
+  "transformers": "5.8.1",
+  "numpy": "2.4.5",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "code": {
+    "finetune.py": "42ef7dbe2fba9ec48676a27d3dd2fce54711b8319d244354e3884b7ddad01bf9",
+    "selection.py": "11b8051c092c028432f0336537e8ecba510ff0f9991ba7dfa17926035d22a5aa",
+    "train.py": "d3f8f3d91d0368e8706f3c750747e1b08b0efc51ee0440cc84c11c98c394c258",
+    "design.py": "bbae5dc63e8894000631174af6c4d1a426143ae14e84791aea4a1ffdd14a99d5",
+    "adaptive.py": "0a3b015ca68309b52fa463c172c9fff3bcfc44908b05a084569e4ab480bc4b16",
+    "diagnostics.py": "1ffeac4a0a148ec1aab112405d5778d83dc6239857830a65914393c5df5d6886",
+    "adaptive_train.py": "5bbca8d2d06656655580797342154d187a26a4d31b8cafdaf93fed96cb67d182",
+    "curve.py": "de6e98a68b436b6547ec8dee33883a7c796d425d5ee9dca05650a0caa4083ecf"
+  }
+}

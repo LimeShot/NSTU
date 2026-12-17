@@ -1,0 +1,20 @@
+{
+  "seed": 1,
+  "base": 1500,
+  "after_filter": 4272,
+  "added": 2935,
+  "total": 4435,
+  "counts": {
+    "neutral": 1435,
+    "positive": 1500,
+    "negative": 1500
+  },
+  "quota_match": true,
+  "base_steps": 188,
+  "matched_steps": 556,
+  "attr_hash": "691b4c4e3b82d8dfe60c6b442eeecc9bd07939b47dbed79034243c9eac66646b",
+  "repeat_hash": "b88e5657e2839e9a1330311385a9256dc1b54458260e721cb20baf18a13ddaa6",
+  "base_hash": "ba550016e59087e5628d3af363532711569bee87ab1db9ea8c1cba862c28dc48",
+  "validation_hash": "f5600de3bf510a7839b9c35d9a74da212d1d737346f997196e806e89a779b4a2",
+  "test_hash": "9ab66e08d6784b83ca848311fe2fa5f683a6ae0c273b05ddbfde23438bc8c753"
+}

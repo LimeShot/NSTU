@@ -1,0 +1,16 @@
+{
+  "features": "504088acd0c08ac76a6def9c8075408a5d7084d4c0a0cc95a2f68ecc423e6b79",
+  "torch": "2.12.0+cu130",
+  "transformers": "5.8.1",
+  "numpy": "2.4.5",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "seed": 879161,
+  "n": 14026,
+  "code": {
+    "cohort.py": "208634f8d6607d1808d39e4332b39979597634cb904b9c466967eac2913bf10b",
+    "retrain.py": "70a1301782b49381269be02dd3866982ea8111a0cb77f581dc8c7140be2b0aee",
+    "first.jsonl": "13b9bbf72bcc0db46418b824ff2d37f3b19fde2f451eda97eb5fe74fe6403eb7",
+    "repeat.jsonl": "bf288dc634609b7128cff14e9aada6e66587c519c52ef52bf6ed588e1ab7f216",
+    "fresh.jsonl": "efed591c820888970d257e436e84bb481b8c663456ff09a223de7445db5c3876"
+  }
+}

@@ -1,0 +1,20 @@
+texts, multiple names, mixed labels, opposite polarities
+4164 531 223 14
+Counter({('neutral', 'PER'): 1467, ('positive', 'PER'): 1427, ('negative', 'PER'): 786, ('neutral', 'ORG'): 734, ('positive', 'ORG'): 249, ('negative', 'ORG'): 184})
+mode, top1 same name/type, coverable, positive binary steps, continuous picks, shared with text (sum over classes)
+synthetic_aspect_attr_v2_batch_5.json 4500 4500 unique texts
+text 30 891 1447 303 300 300
+append 88 993 1461 292 300 132
+mask 1 833 1448 308 300 177
+synthetic_aspect_attr_v3_batch_5.json 4500 4500 unique texts
+text 24 872 1451 311 300 300
+append 80 915 1449 303 300 128
+mask 4 823 1452 309 300 165
+synthetic_basic_aspect_static5_v2.json 4500 4500 unique texts
+text 7 894 1340 366 300 300
+append 23 922 1336 370 300 127
+mask 0 847 1365 369 300 168
+synthetic_basic_aspect_v1.json 4500 4500 unique texts
+text 3 879 1354 367 300 300
+append 15 932 1334 362 300 126
+mask 0 852 1360 349 300 163

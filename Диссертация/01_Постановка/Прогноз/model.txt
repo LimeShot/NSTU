@@ -1,0 +1,24 @@
+portions, actual external gain
+pre rank corr 0.067 winner 0.282
+post rank corr 0.125 winner 0.282
+ridge rank corr 0.068 winner 0.299
+forest rank corr 0.109 winner 0.269
+sign rank corr 0.097 winner 0.281
+arm   random  sparse  constant    pre   post  forest  ridge   sign    max
+size                                                                     
+150    0.867   0.922     0.625  0.915  0.976   1.052  0.948  0.898  1.796
+300    0.395   0.420     0.406  0.378  0.446   0.439  0.428  0.303  1.106
+600    0.002   0.142     0.282  0.143  0.303   0.224  0.157  0.293  0.779
+1500   0.087   0.083     0.140  0.102  0.157   0.066  0.113  0.122  0.582
+3000  -0.030  -0.041    -0.092 -0.006 -0.120  -0.066 -0.046 -0.057  0.354
+all MAE zero 0.810718151308575 MAE {'volume': 0.84, 'ridge': 0.836, 'forest': 0.826}
+sign accuracy 0.5508333333333333 always positive 0.5697222222222222 inner-outer correlation 0.3603628871610268
+prior winners on inner data 0.33111111111111113
+1500 MAE zero 0.4780644672904191 MAE {'volume': 0.516, 'ridge': 0.568, 'forest': 0.52}
+sign accuracy 0.5444444444444444 always positive 0.5472222222222223 inner-outer correlation 0.07429688101454547
+prior winners on inner data 0.2777777777777778
+repro 150 centered corr, same winner, sign [0.318 0.394 0.769]
+repro 300 centered corr, same winner, sign [0.29  0.356 0.7  ]
+repro 600 centered corr, same winner, sign [0.248 0.35  0.683]
+repro 1500 centered corr, same winner, sign [0.217 0.339 0.639]
+repro 3000 centered corr, same winner, sign [0.187 0.356 0.742]

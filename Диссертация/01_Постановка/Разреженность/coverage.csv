@@ -1,0 +1,13 @@
+fold,prompt,n,sparse_count,near_count,both_count,selection
+0,random,30,20,14,8,all
+0,sparse,30,26,12,10,all
+1,random,30,16,18,10,all
+1,sparse,30,22,23,18,all
+2,random,30,21,17,10,all
+2,sparse,30,22,6,6,all
+0,random,15,15,5,5,sparse
+0,sparse,15,15,4,4,sparse
+1,random,15,14,9,8,sparse
+1,sparse,15,15,13,13,sparse
+2,random,15,14,9,8,sparse
+2,sparse,15,13,2,2,sparse

@@ -1,0 +1,5 @@
+train_data.csv
+validation_data_labeled.csv
+*.npy
+__pycache__/
+*.tmp

@@ -1,0 +1,11 @@
+ratio n train_min train_max seconds_min median max
+0 5 1500 1500 131.7 135.3 141.1
+1 5 3000 3000 228.4 232.0 250.2
+2 5 4334 4500 312.5 323.1 345.4
+3 5 5334 5552 377.0 390.7 410.2
+ratio 1 runs 15 hours 0.89
+ratio 1 runs 40 hours 2.44
+ratio 2 runs 15 hours 1.19
+ratio 2 runs 40 hours 3.33
+ratio 3 runs 15 hours 1.42
+ratio 3 runs 40 hours 3.99

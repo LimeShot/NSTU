@@ -1,0 +1,3 @@
+qwen_extra.npz
+*.tmp
+__pycache__/

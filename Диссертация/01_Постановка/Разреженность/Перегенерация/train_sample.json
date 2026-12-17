@@ -1,0 +1,485 @@
+{
+  "median": 0.380550742149353,
+  "sample": [
+    {
+      "anchor": 3780,
+      "label": 0,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.41036272048950195
+    },
+    {
+      "anchor": 114,
+      "label": 0,
+      "source": "lenta",
+      "ner": "ORG",
+      "sparse": false,
+      "s10": 0.5001281499862671
+    },
+    {
+      "anchor": 3026,
+      "label": 0,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.4110903739929199
+    },
+    {
+      "anchor": 1062,
+      "label": 0,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.39866364002227783
+    },
+    {
+      "anchor": 4404,
+      "label": 0,
+      "source": "twitter",
+      "ner": "ORG",
+      "sparse": false,
+      "s10": 0.4869399964809418
+    },
+    {
+      "anchor": 4295,
+      "label": 0,
+      "source": "twitter",
+      "ner": "ORG",
+      "sparse": false,
+      "s10": 0.46729347109794617
+    },
+    {
+      "anchor": 2666,
+      "label": 0,
+      "source": "lenta",
+      "ner": "ORG",
+      "sparse": false,
+      "s10": 0.45543941855430603
+    },
+    {
+      "anchor": 187,
+      "label": 0,
+      "source": "lenta",
+      "ner": "ORG",
+      "sparse": false,
+      "s10": 0.49928364157676697
+    },
+    {
+      "anchor": 1658,
+      "label": 0,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.4419841766357422
+    },
+    {
+      "anchor": 249,
+      "label": 0,
+      "source": "lj",
+      "ner": "ORG",
+      "sparse": false,
+      "s10": 0.41031309962272644
+    },
+    {
+      "anchor": 1982,
+      "label": 0,
+      "source": "lj",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.3382331430912018
+    },
+    {
+      "anchor": 1049,
+      "label": 0,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3255305886268616
+    },
+    {
+      "anchor": 2407,
+      "label": 0,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.37173566222190857
+    },
+    {
+      "anchor": 4225,
+      "label": 0,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.343542218208313
+    },
+    {
+      "anchor": 3283,
+      "label": 0,
+      "source": "lj",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.2709563672542572
+    },
+    {
+      "anchor": 860,
+      "label": 0,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.30463412404060364
+    },
+    {
+      "anchor": 3631,
+      "label": 0,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3629147708415985
+    },
+    {
+      "anchor": 529,
+      "label": 0,
+      "source": "lenta",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.2755855321884155
+    },
+    {
+      "anchor": 2191,
+      "label": 0,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.30089712142944336
+    },
+    {
+      "anchor": 1684,
+      "label": 0,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3494386076927185
+    },
+    {
+      "anchor": 3775,
+      "label": 1,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.39129745960235596
+    },
+    {
+      "anchor": 1676,
+      "label": 1,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.40564846992492676
+    },
+    {
+      "anchor": 3587,
+      "label": 1,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.44065672159194946
+    },
+    {
+      "anchor": 1929,
+      "label": 1,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.41215842962265015
+    },
+    {
+      "anchor": 523,
+      "label": 1,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.48062849044799805
+    },
+    {
+      "anchor": 3243,
+      "label": 1,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.4544622302055359
+    },
+    {
+      "anchor": 3260,
+      "label": 1,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.5016639232635498
+    },
+    {
+      "anchor": 4073,
+      "label": 1,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.4188231825828552
+    },
+    {
+      "anchor": 98,
+      "label": 1,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.3939216732978821
+    },
+    {
+      "anchor": 917,
+      "label": 1,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.46983373165130615
+    },
+    {
+      "anchor": 4297,
+      "label": 1,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.35367903113365173
+    },
+    {
+      "anchor": 2291,
+      "label": 1,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3582831919193268
+    },
+    {
+      "anchor": 3906,
+      "label": 1,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.31148815155029297
+    },
+    {
+      "anchor": 621,
+      "label": 1,
+      "source": "lenta",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.3060319423675537
+    },
+    {
+      "anchor": 3306,
+      "label": 1,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3621976375579834
+    },
+    {
+      "anchor": 4142,
+      "label": 1,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.34582382440567017
+    },
+    {
+      "anchor": 2626,
+      "label": 1,
+      "source": "lenta",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.328620582818985
+    },
+    {
+      "anchor": 3204,
+      "label": 1,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3684443533420563
+    },
+    {
+      "anchor": 3165,
+      "label": 1,
+      "source": "lj",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.31356412172317505
+    },
+    {
+      "anchor": 2333,
+      "label": 1,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.33210310339927673
+    },
+    {
+      "anchor": 3616,
+      "label": 2,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.4004867672920227
+    },
+    {
+      "anchor": 4571,
+      "label": 2,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.3976946473121643
+    },
+    {
+      "anchor": 2827,
+      "label": 2,
+      "source": "lenta",
+      "ner": "ORG",
+      "sparse": false,
+      "s10": 0.3938058912754059
+    },
+    {
+      "anchor": 2298,
+      "label": 2,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.4302743375301361
+    },
+    {
+      "anchor": 4514,
+      "label": 2,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.46965891122817993
+    },
+    {
+      "anchor": 2148,
+      "label": 2,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.4678747355937958
+    },
+    {
+      "anchor": 1034,
+      "label": 2,
+      "source": "lenta",
+      "ner": "ORG",
+      "sparse": false,
+      "s10": 0.4632902145385742
+    },
+    {
+      "anchor": 601,
+      "label": 2,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.384595662355423
+    },
+    {
+      "anchor": 412,
+      "label": 2,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.5469865798950195
+    },
+    {
+      "anchor": 4596,
+      "label": 2,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": false,
+      "s10": 0.4256201982498169
+    },
+    {
+      "anchor": 4797,
+      "label": 2,
+      "source": "twitter",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.37264591455459595
+    },
+    {
+      "anchor": 14,
+      "label": 2,
+      "source": "twitter",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.2933720350265503
+    },
+    {
+      "anchor": 4112,
+      "label": 2,
+      "source": "lj",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3128661513328552
+    },
+    {
+      "anchor": 999,
+      "label": 2,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.36984747648239136
+    },
+    {
+      "anchor": 2532,
+      "label": 2,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3347366452217102
+    },
+    {
+      "anchor": 2423,
+      "label": 2,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.3576318621635437
+    },
+    {
+      "anchor": 298,
+      "label": 2,
+      "source": "twitter",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.27571341395378113
+    },
+    {
+      "anchor": 1226,
+      "label": 2,
+      "source": "lj",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.3395881652832031
+    },
+    {
+      "anchor": 2575,
+      "label": 2,
+      "source": "lenta",
+      "ner": "PER",
+      "sparse": true,
+      "s10": 0.34367164969444275
+    },
+    {
+      "anchor": 836,
+      "label": 2,
+      "source": "lj",
+      "ner": "ORG",
+      "sparse": true,
+      "s10": 0.2705247700214386
+    }
+  ]
+}

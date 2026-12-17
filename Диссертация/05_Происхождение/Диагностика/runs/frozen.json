@@ -1,0 +1,26 @@
+{
+  "data": "4e35caa99a13120de6bf30f6d6493f69d9336d593b90ae1b5b337d4a11ce6bf8",
+  "files": {
+    "validation_data_labeled.csv": "e52595886128a46a12f53c174abc8b17347b9e4685e56905d09817c41f5c1252",
+    "train_data.csv": "75c443abcdee178b4e2ac2cbdd63179f9202347b9cc49a652e2f164bb8b8a31d"
+  },
+  "torch": "2.12.0+cu130",
+  "model": "ai-forever/ruRoberta-large",
+  "revision": "5192d064ca6ac67c14c40e017ce41612e010f05f",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "numpy": "2.4.5",
+  "transformers": "5.8.1",
+  "code": {
+    "experiment.py": "a88f6be53b6d9c289c6b3ed735057240f009d0675badd752120a07d22856ebbe",
+    "План.md": "a760596fb4116dbaf8f76f01aba84417d9778b9e093d3dda46f3f79f123acacd",
+    "design_news.py": "21f49f5e3d487d52142de7889a880a773f5c5df0ee3e4027b7e356b2d2dc848b",
+    "diagnose.py": "895762e6afbcf496ad67cec748fc2cda82ec8eab83eb3a22be3cdf885ba506bb",
+    "retrain.py": "70a1301782b49381269be02dd3866982ea8111a0cb77f581dc8c7140be2b0aee",
+    "cohort.py": "208634f8d6607d1808d39e4332b39979597634cb904b9c466967eac2913bf10b",
+    "fresh.py": "eb982e0773024bba0db422d5312db2c80ba647b024361fe6db921b75665eb048",
+    "train.py": "d3f8f3d91d0368e8706f3c750747e1b08b0efc51ee0440cc84c11c98c394c258",
+    "design.py": "bbae5dc63e8894000631174af6c4d1a426143ae14e84791aea4a1ffdd14a99d5"
+  },
+  "vectors": "bbe9958549103bfe14e7456badf6dcfa63e9f765f420815c5f7e7d47f7a90db2",
+  "ranking": "d9189a6b552a5a18d5ad1a266292e64a79bc776d81d5dbefd11ba6e8a44dda57"
+}

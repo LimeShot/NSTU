@@ -1,0 +1,33 @@
+B 30 union 125 double 250
+random conflicts 23
+loss conflicts 25
+entropy conflicts 16
+mix conflicts 22
+conflict_loss conflicts 30
+random loss shared 0
+random entropy shared 0
+random mix shared 0
+random conflict_loss shared 0
+loss entropy shared 0
+loss mix shared 0
+loss conflict_loss shared 25
+entropy mix shared 0
+entropy conflict_loss shared 0
+mix conflict_loss shared 0
+B 60 union 247 double 494
+random conflicts 39
+loss conflicts 48
+entropy conflicts 38
+mix conflicts 41
+conflict_loss conflicts 60
+random loss shared 1
+random entropy shared 0
+random mix shared 1
+random conflict_loss shared 1
+loss entropy shared 0
+loss mix shared 0
+loss conflict_loss shared 48
+entropy mix shared 3
+entropy conflict_loss shared 0
+mix conflict_loss shared 0
+B 120 union 489 double 978

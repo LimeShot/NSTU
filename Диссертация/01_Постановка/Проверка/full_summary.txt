@@ -1,0 +1,39 @@
+arm     base  random  sparse  sparse_low
+fold                                    
+0     77.447  76.916  75.773      77.510
+1     76.618  78.297  77.261      77.688
+2     74.557  75.647  74.685      77.230
+3     73.587  75.907  75.005      73.626
+4     79.098  77.260  77.664      77.697
+arm
+base          76.261500
+random        76.805561
+sparse        76.077767
+sparse_low    76.749904
+dtype: float64
+low vs base delta 0.4884045063250653 wins 4 conditional interval [-0.40531267  1.36043452] leave-one-fold means [0.595, 0.343, -0.058, 0.601, 0.961]
+low vs random delta -0.05565651476599669 wins 3 conditional interval [-0.90895402  0.75964997] leave-one-fold means [-0.218, 0.083, -0.465, 0.501, -0.179]
+low vs sparse delta 0.6721369075401981 wins 4 conditional interval [-0.18347345  1.47094464] leave-one-fold means [0.406, 0.733, 0.204, 1.185, 0.832]
+DeepSeek
+             name_ok  sparse10  low10  high10
+arm                                          
+random            84      57.0   36.0    21.0
+sparse            86      70.0   37.0    33.0
+sparse_high       89      75.0   27.0    48.0
+sparse_low        90      74.0   35.0    39.0
+                  sparse10  low10  high10   gain
+fold arm                                        
+0    random          0.667  0.367   0.300  0.540
+     sparse          0.867  0.500   0.367 -0.050
+     sparse_high     0.933  0.300   0.633 -0.273
+     sparse_low      0.800  0.267   0.533 -0.450
+1    random          0.533  0.367   0.167  0.591
+     sparse          0.733  0.400   0.333 -0.076
+     sparse_high     0.933  0.300   0.633  0.267
+     sparse_low      0.800  0.533   0.267 -0.474
+2    random          0.700  0.467   0.233 -0.045
+     sparse          0.733  0.333   0.400  0.200
+     sparse_high     0.633  0.300   0.333  0.278
+     sparse_low      0.867  0.367   0.500 -0.071
+rank corr 10 0.09777777777777773
+rank corr 20 -0.0800000000000001

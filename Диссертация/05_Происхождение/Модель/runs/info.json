@@ -1,0 +1,22 @@
+{
+  "inputs": [
+    "8a8457e9b3be5ba474b2b67557ce0fdd8994f5d3ded630c5b2a28c4a8a37b70b",
+    "efd4ffcead4291b5c7281536d21b33035e03854bd2f7f90e00cc7606c8783281",
+    "4a74746139a03dd67db983c915bd6783265baf06302843308ef509b0d05cc884"
+  ],
+  "revision": "5192d064ca6ac67c14c40e017ce41612e010f05f",
+  "torch": "2.12.0+cu130",
+  "transformers": "5.8.1",
+  "numpy": "2.4.5",
+  "device": "cuda",
+  "seed": 68435,
+  "bs": 30,
+  "epochs": 2,
+  "maxlen": 96,
+  "lr": 2e-05,
+  "num_rows": 13164,
+  "code": [
+    "bbae5dc63e8894000631174af6c4d1a426143ae14e84791aea4a1ffdd14a99d5",
+    "d3f8f3d91d0368e8706f3c750747e1b08b0efc51ee0440cc84c11c98c394c258"
+  ]
+}

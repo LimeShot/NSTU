@@ -1,0 +1,26 @@
+mode 1 dense mixed | counts by label | global-target disagreement
+k 10 median radius and Gini 0.9183 0.62
+True True [235, 260, 212] 0.665
+True False [546, 508, 489] 0.644
+False True [213, 207, 244] 0.673
+False False [506, 525, 555] 0.646
+k 20 median radius and Gini 0.9347 0.635
+True True [329, 334, 276] 0.671
+True False [435, 452, 424] 0.658
+False True [320, 315, 342] 0.652
+False False [416, 399, 458] 0.632
+mode 2 dense mixed | counts by label | global-target disagreement
+k 10 median radius and Gini 0.9034 0.58
+True True [349, 316, 328] 0.647
+True False [472, 399, 386] 0.617
+False True [362, 392, 402] 0.663
+False False [317, 393, 384] 0.685
+k 20 median radius and Gini 0.9213 0.62
+True True [343, 333, 308] 0.65
+True False [463, 419, 384] 0.646
+False True [396, 396, 448] 0.665
+False False [298, 352, 360] 0.646
+(1, 10) (1, 20) changed 1868
+(2, 10) (2, 20) changed 1861
+(1, 10) (2, 10) changed 2649
+(1, 20) (2, 20) changed 2299

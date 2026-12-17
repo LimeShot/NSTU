@@ -1,0 +1,17 @@
+size,seed,reference,matching_answers,changed_answers
+225,1,direct,106,74
+225,1,random,96,84
+225,2,direct,106,74
+225,2,random,84,96
+225,3,direct,106,74
+225,3,random,76,104
+225,4,direct,106,74
+225,4,random,104,76
+225,42,direct,106,74
+225,42,random,84,96
+1500,1,direct,106,74
+1500,1,random,96,84
+1500,2,direct,106,74
+1500,2,random,84,96
+1500,3,direct,106,74
+1500,3,random,76,104

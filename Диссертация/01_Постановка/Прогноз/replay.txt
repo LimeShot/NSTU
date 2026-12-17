@@ -1,0 +1,19 @@
+name    random    sparse  sparse_high  sparse_low
+fold                                             
+0    -0.187563  0.058991    -0.074397   -0.134367
+1     0.213106  0.126197     0.083891    0.349145
+2     0.410548  0.489651     0.433522    0.383742 fold
+0        sparse
+1    sparse_low
+2        sparse
+dtype: str fold
+0    sparse_high
+1     sparse_low
+2    sparse_high
+dtype: str
+arm       random  sparse  sparse_high  sparse_low   pick  target
+model                                                           
+v4         0.024  -0.292        0.154       0.012 -0.081   0.158
+v41       -0.107  -0.103       -0.121      -0.057 -0.073  -0.154
+v41_1017   0.028   0.007       -0.107       0.149 -0.052   0.019
+v4_30      0.362   0.024        0.091      -0.332 -0.108  -0.156
